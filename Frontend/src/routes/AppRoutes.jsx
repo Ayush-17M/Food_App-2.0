@@ -8,8 +8,6 @@ import NotFound from '../pages/NotFound.jsx';
 import Login from '../pages/auth/Login.jsx';
 import RegisterUser from '../pages/auth/RegisterUser.jsx';
 import RegisterRestaurant from '../pages/auth/RegisterRestaurant.jsx';
-import ForgotPassword from '../pages/auth/ForgotPassword.jsx';
-import ResetPassword from '../pages/auth/ResetPassword.jsx';
 
 // Layouts
 import UserLayout from '../layouts/UserLayout.jsx';
@@ -47,8 +45,6 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<RegisterUser />} />
       <Route path="/register/restaurant" element={<RegisterRestaurant />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Customer dashboard — USER only */}
       <Route

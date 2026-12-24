@@ -12,7 +12,7 @@ export default function RestaurantMenuManagement() {
   const { user } = useAuth();
   const { categories } = useCategories();
   const { foods, addFood, updateFood, deleteFood } = useMenu();
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
 
   const emptyForm = { name: '', description: '', price: '', category: categories[0]?.name || '', veg: true, available: true, image: '' };
   const [showForm, setShowForm] = useState(false);

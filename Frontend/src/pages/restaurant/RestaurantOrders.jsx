@@ -26,7 +26,7 @@ export default function RestaurantOrders() {
   const [query, setQuery] = useState('');
   const [rejectId, setRejectId] = useState(null);
 
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
   const myOrders = orders.filter((o) => o.restaurantId === restaurantId);
 
   const advance = (id) => {

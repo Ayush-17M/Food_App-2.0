@@ -5,25 +5,27 @@ import AuthShell from './AuthShell.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function RegisterRestaurant() {
-  const [form, setForm] = useState({ restaurantName: '', name: '', email: '', phone: '', address: '', cuisine: '', password: '' });
+  const [form, setForm] = useState({ restName: '', ownerName: '', email: '', mobile: '', restAddress: '', password: '' });
   const [loading, setLoading] = useState(false);
   const { registerRestaurant } = useAuth();
   const navigate = useNavigate();
 
   const onChange = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.restaurantName || !form.email || !form.password) return toast.error('Please fill in all required fields');
+    if (Object.values(form).some((value) => !value.trim())) return toast.error('Please fill in all required fields');
     if (form.password.length < 8) return toast.error('Password must be at least 8 characters');
     setLoading(true);
-    setTimeout(() => {
-      const result = registerRestaurant(form);
+    try {
+      await registerRestaurant(form);
+      toast.success('Restaurant account created! Please log in.');
+      navigate('/login');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Restaurant registration failed.');
+    } finally {
       setLoading(false);
-      if (!result.success) return toast.error(result.message);
-      toast.success('Restaurant registered! You can start adding your menu.');
-      navigate('/restaurant/dashboard');
-    }, 400);
+    }
   };
 
   return (
@@ -43,33 +45,29 @@ export default function RegisterRestaurant() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="label">Restaurant name</label>
-          <input className="input" placeholder="Basil & Bone" value={form.restaurantName} onChange={onChange('restaurantName')} />
+          <input className="input" placeholder="Restaurant name" value={form.restName} onChange={onChange('restName')} required />
         </div>
         <div>
           <label className="label">Owner name</label>
-          <input className="input" placeholder="Neha Kapoor" value={form.name} onChange={onChange('name')} />
+          <input className="input" placeholder="Owner name" value={form.ownerName} onChange={onChange('ownerName')} required />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label">Email</label>
-            <input type="email" className="input" placeholder="owner@restaurant.com" value={form.email} onChange={onChange('email')} />
+            <input type="email" className="input" placeholder="owner@restaurant.com" value={form.email} onChange={onChange('email')} required />
           </div>
           <div>
             <label className="label">Phone</label>
-            <input className="input" placeholder="+91 98765 43210" value={form.phone} onChange={onChange('phone')} />
+            <input className="input" placeholder="+91 98765 43210" value={form.mobile} onChange={onChange('mobile')} required />
           </div>
         </div>
         <div>
           <label className="label">Restaurant address</label>
-          <input className="input" placeholder="Street, area, city" value={form.address} onChange={onChange('address')} />
-        </div>
-        <div>
-          <label className="label">Primary cuisine</label>
-          <input className="input" placeholder="North Indian, Chinese, etc." value={form.cuisine} onChange={onChange('cuisine')} />
+          <input className="input" placeholder="Street, area, city" value={form.restAddress} onChange={onChange('restAddress')} required />
         </div>
         <div>
           <label className="label">Password</label>
-          <input type="password" className="input" placeholder="Minimum 8 characters" value={form.password} onChange={onChange('password')} />
+          <input type="password" className="input" placeholder="Minimum 8 characters" value={form.password} onChange={onChange('password')} minLength={8} required />
         </div>
         <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? 'Submitting…' : 'Create Restaurant Account'}

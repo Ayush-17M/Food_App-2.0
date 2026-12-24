@@ -88,6 +88,13 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
+		<!-- Source: https://mvnrepository.com/artifact/org.projectlombok/lombok-maven-plugin -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok-maven-plugin</artifactId>
+			<version>1.18.20.0</version>
+		</dependency>
+
 		<!-- Source:
 		https://mvnrepository.com/artifact/org.springframework.security/spring-security-core -->
 		<dependency>

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { FiPhoneCall, FiMessageCircle, FiClock, FiArrowLeft } from 'react-icons/fi';
+import { FiClock, FiArrowLeft } from 'react-icons/fi';
 import { useOrders } from '../../hooks/useOrders.js';
-import { deliveryPartners } from '../../data/deliveryPartners.js';
-import { trackingSteps } from '../../data/orders.js';
-import StatusTimeline from '../../components/order/StatusTimeline.jsx';
+import StatusTimeline, { trackingSteps } from '../../components/order/StatusTimeline.jsx';
 import MapView from '../../components/map/MapView.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 
@@ -37,8 +35,6 @@ export default function OrderTracking() {
 
   if (!order) return <EmptyState title="Order not found" message="We couldn't find that order to track." />;
 
-  const partner = deliveryPartners.find((p) => p.id === order.deliveryPartnerId) || deliveryPartners[0];
-
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -65,27 +61,6 @@ export default function OrderTracking() {
         </div>
 
         <div className="space-y-4">
-          {order.status !== 'Cancelled' && (
-            <div className="card p-5">
-              <p className="mb-3 text-sm font-bold">Delivery partner</p>
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-mango font-display font-bold text-char">{partner.initials}</span>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold">{partner.name}</p>
-                  <p className="text-xs text-char/45">{partner.vehicle}</p>
-                </div>
-                <div className="flex gap-2">
-                  <button className="flex h-9 w-9 items-center justify-center rounded-full bg-char/5 text-char/60">
-                    <FiPhoneCall size={14} />
-                  </button>
-                  <button className="flex h-9 w-9 items-center justify-center rounded-full bg-char/5 text-char/60">
-                    <FiMessageCircle size={14} />
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div className="card p-5">
             <p className="mb-3 text-sm font-bold">Order details</p>
             <div className="space-y-1.5 text-sm text-char/60">

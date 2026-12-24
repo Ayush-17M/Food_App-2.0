@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiPlus, FiCheck, FiCreditCard, FiSmartphone, FiDollarSign, FiHome, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiCheck, FiCreditCard, FiSmartphone, FiDollarSign, FiHome, FiTrash2 } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
 import { useAddresses } from '../../hooks/useAddresses.js';
-import { deliveryPartners } from '../../data/deliveryPartners.js';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 
 const paymentMethods = [
@@ -49,9 +48,7 @@ export default function Checkout() {
     const address = addresses.find((a) => a.id === selectedAddress);
     const restaurantId = items[0]?.restaurantId;
     const restaurantName = items[0]?.restaurantName;
-    const partner = deliveryPartners[Math.floor(Math.random() * deliveryPartners.length)];
 
-    // Mock network delay so the "Placing order..." loading state is visible.
     setTimeout(() => {
       const order = placeOrder({
         restaurantId,
@@ -63,7 +60,6 @@ export default function Checkout() {
         total: totals.total,
         address: `${address.label} — ${address.line}`,
         paymentMethod: payment,
-        deliveryPartnerId: partner.id,
       });
       clearCart();
       toast.success('Order placed successfully!');
@@ -104,9 +100,6 @@ export default function Checkout() {
                     <p className="text-xs text-char/50">{a.line}</p>
                   </div>
                   <div className="flex gap-2 text-char/30">
-                    <button onClick={(e) => e.preventDefault()} title="Edit">
-                      <FiEdit2 size={14} />
-                    </button>
                     <button onClick={(e) => { e.preventDefault(); setDeleteId(a.id); }} title="Delete">
                       <FiTrash2 size={14} />
                     </button>

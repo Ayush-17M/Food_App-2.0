@@ -1,0 +1,92 @@
+package com.learning.Controller;
+
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.learning.Model.Restaurant;
+import com.learning.Model.User;
+import com.learning.Service.RestaurantService;
+import com.learning.Service.UserService;
+import com.learning.dto.LoginRequest;
+
+@RestController
+@RequestMapping("/api")
+@CrossOrigin(origins = "http://localhost:5173")
+public class AuthController {
+
+	private final UserService userService;
+	private final RestaurantService restaurantService;
+
+	public AuthController(UserService userService, RestaurantService restaurantService) {
+		this.userService = userService;
+		this.restaurantService = restaurantService;
+	}
+
+	@PostMapping("/register/user")
+	public ResponseEntity<Map<String, Object>> register(@RequestBody User user) {
+		User saved = userService.register(user);
+		return ResponseEntity.ok(Map.of(
+				"message", "Registration successful",
+				"user", Map.of("username", saved.getUsername())));
+	}
+
+	@PostMapping("/register/restaurant")
+	public ResponseEntity<Map<String, Object>> registerRestaurant(@RequestBody Restaurant restaurant) {
+		Restaurant saved = restaurantService.register(restaurant);
+		return ResponseEntity.ok(Map.of(
+				"message", "Registration successful",
+				"restaurant", Map.of("restName", saved.getRestName())));
+	}
+
+	@PostMapping("/login")
+	public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
+		// form blank 
+		if (request.accountType() == null || request.usernameOrEmail() == null
+				|| request.usernameOrEmail().isBlank() || request.password() == null
+				|| request.password().isBlank()) {
+			return ResponseEntity.badRequest().body(Map.of(
+					"message", "Account type, username or email, and password are required"));
+		}
+
+		// check accountType is USER
+		if (request.accountType() == LoginRequest.AccountType.USER) {
+			return userService.authenticate(request.usernameOrEmail(), request.password())
+					.map(user -> loginSuccess( // call loginSuccess
+							user.getId(),
+							user.getUsername(),
+							user.getEmail(),
+							LoginRequest.AccountType.USER))
+					.orElseGet(this::invalidCredentials); // login fail call invalidCredentials
+		}
+
+		// if Restaurent
+		return restaurantService.authenticate(request.usernameOrEmail(), request.password())
+				.map(restaurant -> loginSuccess(// call loginSuccess
+						restaurant.getId(),
+						restaurant.getRestName(),
+						restaurant.getEmail(),
+						LoginRequest.AccountType.RESTAURANT))
+				.orElseGet(this::invalidCredentials); // login fail call invalidCredentials
+	}
+
+	private ResponseEntity<Map<String, Object>> loginSuccess(
+			Integer id, String name, String email, LoginRequest.AccountType accountType) {
+		return ResponseEntity.ok(Map.of(
+				"message", "Login successful",
+				"account", Map.of(
+						"id", id,
+						"name", name,
+						"email", email,
+						"accountType", accountType.name())));
+	}
+
+	private ResponseEntity<Map<String, Object>> invalidCredentials() {
+		return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials"));
+	}
+}

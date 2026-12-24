@@ -1,13 +1,7 @@
-import { useEffect, useState } from 'react';
-import { seedRestaurantOrders } from '../data/orders.js';
-import { loadFromStorage, saveToStorage } from '../utils/storage.js';
+import { useState } from 'react';
 
-// Restaurant-side order queue (accept/reject/prepare/etc.), persisted
-// separately from the customer's own order history.
 export function useRestaurantOrders() {
-  const [orders, setOrders] = useState(() => loadFromStorage('restaurant_orders', seedRestaurantOrders));
-
-  useEffect(() => saveToStorage('restaurant_orders', orders), [orders]);
+  const [orders, setOrders] = useState([]);
 
   const setStatus = (id, status) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));

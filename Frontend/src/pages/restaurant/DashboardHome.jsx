@@ -3,7 +3,6 @@ import { MdOutlineReceiptLong, MdOutlineAttachMoney, MdOutlineFastfood, MdOutlin
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRestaurantOrders } from '../../hooks/useRestaurantOrders.js';
 import { useMenu } from '../../hooks/useMenu.js';
-import { salesData } from '../../data/orders.js';
 import { formatCurrency } from '../../utils/format.js';
 
 const statusColor = {
@@ -18,12 +17,24 @@ export default function DashboardHome() {
   const { orders } = useRestaurantOrders();
   const { foods } = useMenu();
 
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
   const myOrders = orders.filter((o) => o.restaurantId === restaurantId);
   const myFoods = foods.filter((f) => f.restaurantId === restaurantId);
-  const todayOrders = myOrders.filter((o) => new Date(o.placedOn).toDateString() === new Date('2026-08-27').toDateString());
+  const todayOrders = myOrders.filter((o) => new Date(o.placedOn).toDateString() === new Date().toDateString());
   const todayRevenue = todayOrders.reduce((sum, o) => sum + o.total, 0);
   const pending = myOrders.filter((o) => o.status === 'Pending').length;
+  const salesData = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    const dayOrders = myOrders.filter((order) => (
+      order.status === 'Delivered' && new Date(order.placedOn).toDateString() === date.toDateString()
+    ));
+    return {
+      day: date.toLocaleDateString(undefined, { weekday: 'short' }),
+      sales: dayOrders.reduce((sum, order) => sum + order.total, 0),
+    };
+  });
 
   const stats = [
     { label: "Today's Orders", value: String(todayOrders.length), icon: MdOutlineReceiptLong, tint: 'bg-chili-50 text-chili' },

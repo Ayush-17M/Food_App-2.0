@@ -1,13 +1,12 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRestaurantOrders } from '../../hooks/useRestaurantOrders.js';
-import { salesData, popularFoods } from '../../data/orders.js';
 import { formatCurrency } from '../../utils/format.js';
 
 export default function RestaurantAnalytics() {
   const { user } = useAuth();
   const { orders } = useRestaurantOrders();
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
   const myOrders = orders.filter((o) => o.restaurantId === restaurantId);
 
   const completed = myOrders.filter((o) => o.status === 'Delivered').length;
@@ -15,6 +14,28 @@ export default function RestaurantAnalytics() {
   const pending = myOrders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status)).length;
   const totalRevenue = myOrders.filter((o) => o.status === 'Delivered').reduce((sum, o) => sum + o.total, 0);
   const avgOrderValue = myOrders.length ? Math.round(myOrders.reduce((sum, o) => sum + o.total, 0) / myOrders.length) : 0;
+  const salesData = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    const dayOrders = myOrders.filter((order) => (
+      order.status === 'Delivered' && new Date(order.placedOn).toDateString() === date.toDateString()
+    ));
+    return {
+      day: date.toLocaleDateString(undefined, { weekday: 'short' }),
+      sales: dayOrders.reduce((sum, order) => sum + order.total, 0),
+    };
+  });
+  const foodOrderCounts = new Map();
+  for (const order of myOrders) {
+    for (const item of order.items) {
+      foodOrderCounts.set(item.name, (foodOrderCounts.get(item.name) || 0) + (item.qty || item.quantity || 1));
+    }
+  }
+  const popularFoods = [...foodOrderCounts.entries()]
+    .map(([name, count]) => ({ name, orders: count }))
+    .sort((a, b) => b.orders - a.orders)
+    .slice(0, 5);
 
   return (
     <div>
@@ -69,9 +90,9 @@ export default function RestaurantAnalytics() {
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           { label: 'Avg. order value', value: formatCurrency(avgOrderValue) },
-          { label: 'Repeat customers', value: '61%' },
+          { label: 'Repeat customers', value: '—' },
           { label: 'Cancellation rate', value: myOrders.length ? `${Math.round((cancelled / myOrders.length) * 100)}%` : '0%' },
-          { label: 'Avg. prep time', value: '14 min' },
+          { label: 'Avg. prep time', value: '—' },
         ].map((s) => (
           <div key={s.label} className="card p-4 text-center">
             <p className="font-display text-xl font-bold">{s.value}</p>

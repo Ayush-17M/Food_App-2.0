@@ -1,12 +1,8 @@
-import { useEffect, useState } from 'react';
-import { categories as seedCategories } from '../data/categories.js';
-import { loadFromStorage, saveToStorage } from '../utils/storage.js';
+import { useState } from 'react';
 import { generateId } from '../utils/format.js';
 
 export function useCategories() {
-  const [categories, setCategories] = useState(() => loadFromStorage('categories', seedCategories));
-
-  useEffect(() => saveToStorage('categories', categories), [categories]);
+  const [categories, setCategories] = useState([]);
 
   const addCategory = (name, emoji = '🍽️') => {
     const newCategory = { id: generateId('c'), name, emoji };

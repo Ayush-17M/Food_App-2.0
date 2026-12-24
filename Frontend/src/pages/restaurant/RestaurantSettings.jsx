@@ -7,7 +7,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 export default function RestaurantSettings() {
   const { user, logout } = useAuth();
   const { getById, updateRestaurant } = useRestaurants();
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
   const restaurant = getById(restaurantId);
 
   const [notifications, setNotifications] = useState({ newOrder: true, orderCancelled: true, promotions: false, weeklyReport: true });

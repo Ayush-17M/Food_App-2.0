@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import { useMenu } from '../../hooks/useMenu.js';
-import { categories } from '../../data/categories.js';
 import FoodCard from '../../components/food/FoodCard.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import { GridSkeleton } from '../../components/common/Skeleton.jsx';
 
 export default function FoodListing() {
   const { foods } = useMenu();
-  const [params, setParams] = useSearchParams();
-  const activeCategory = params.get('category') || 'All';
   const [query, setQuery] = useState('');
   const [vegOnly, setVegOnly] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -23,12 +19,11 @@ export default function FoodListing() {
   const filtered = useMemo(() => {
     return foods.filter((f) => {
       if (f.available === false) return false;
-      if (activeCategory !== 'All' && f.category !== activeCategory) return false;
       if (vegOnly && !f.veg) return false;
       if (query && !f.name.toLowerCase().includes(query.toLowerCase())) return false;
       return true;
     });
-  }, [foods, activeCategory, vegOnly, query]);
+  }, [foods, vegOnly, query]);
 
   return (
     <div>
@@ -44,17 +39,6 @@ export default function FoodListing() {
           <input type="checkbox" checked={vegOnly} onChange={(e) => setVegOnly(e.target.checked)} className="h-4 w-4 accent-basil" />
           Veg only
         </label>
-      </div>
-
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-        <button onClick={() => setParams({})} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${activeCategory === 'All' ? 'bg-chili text-white' : 'bg-white text-char/60'}`}>
-          All
-        </button>
-        {categories.map((c) => (
-          <button key={c.id} onClick={() => setParams({ category: c.name })} className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold ${activeCategory === c.name ? 'bg-chili text-white' : 'bg-white text-char/60'}`}>
-            {c.emoji} {c.name}
-          </button>
-        ))}
       </div>
 
       {loading ? (

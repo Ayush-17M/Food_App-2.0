@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiUser, FiMapPin, FiLock, FiCreditCard, FiTrash2, FiPlus, FiEdit2 } from 'react-icons/fi';
+import { FiUser, FiMapPin, FiLock, FiCreditCard, FiTrash2, FiPlus } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
 import { useAddresses } from '../../hooks/useAddresses.js';
@@ -101,9 +101,6 @@ export default function Profile() {
                     <p className="text-xs text-char/50">{a.line}</p>
                   </div>
                   <div className="flex gap-2 text-char/30">
-                    <button className="hover:text-char">
-                      <FiEdit2 size={14} />
-                    </button>
                     <button onClick={() => setDeleteAddrId(a.id)} className="hover:text-chili">
                       <FiTrash2 size={14} />
                     </button>

@@ -1,14 +1,8 @@
-import { useEffect, useState } from 'react';
-import { seedOrders } from '../data/orders.js';
-import { loadFromStorage, saveToStorage } from '../utils/storage.js';
+import { useState } from 'react';
 import { generateId } from '../utils/format.js';
 
-// Customer-facing order history, persisted to localStorage. Seeded once on
-// first run so Orders/Tracking pages aren't empty before a real order exists.
 export function useOrders() {
-  const [orders, setOrders] = useState(() => loadFromStorage('orders', seedOrders));
-
-  useEffect(() => saveToStorage('orders', orders), [orders]);
+  const [orders, setOrders] = useState([]);
 
   const placeOrder = (order) => {
     const newOrder = { id: generateId('ORD'), status: 'Order Placed', placedOn: new Date().toISOString(), ...order };

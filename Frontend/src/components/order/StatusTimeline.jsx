@@ -1,5 +1,14 @@
 import { FiCheck } from 'react-icons/fi';
-import { trackingSteps } from '../../data/orders.js';
+
+export const trackingSteps = [
+  'Order Placed',
+  'Restaurant Accepted',
+  'Preparing',
+  'Ready',
+  'Picked Up',
+  'Out for Delivery',
+  'Delivered',
+];
 
 export default function StatusTimeline({ currentStatus }) {
   const currentIndex = Math.max(trackingSteps.indexOf(currentStatus), 0);

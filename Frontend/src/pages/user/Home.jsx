@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useRestaurants } from '../../hooks/useRestaurants.js';
 import { useMenu } from '../../hooks/useMenu.js';
 import { useOrders } from '../../hooks/useOrders.js';
-import { categories } from '../../data/categories.js';
 import RestaurantCard from '../../components/restaurant/RestaurantCard.jsx';
 import FoodCard from '../../components/food/FoodCard.jsx';
 
@@ -27,7 +26,7 @@ export default function Home() {
         <div className="relative z-10 max-w-xl">
           <p className="section-eyebrow text-mango">Hey {user?.name?.split(' ')[0] || 'there'} 👋</p>
           <h1 className="mt-2 font-display text-3xl font-bold text-cream lg:text-4xl">What are you craving today?</h1>
-          <p className="mt-3 text-sm text-cream/60">Search 200+ restaurants near you and get it delivered in under 30 minutes.</p>
+          <p className="mt-3 text-sm text-cream/60">Browse nearby restaurants and keep track of your orders.</p>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link to="/user/food" className="flex flex-1 items-center gap-3 rounded-full bg-white px-4 py-3">
@@ -35,27 +34,9 @@ export default function Home() {
               <span className="text-sm text-char/40">Search for restaurants or dishes</span>
             </Link>
             <button className="flex items-center justify-center gap-2 rounded-full border border-cream/20 px-4 py-3 text-sm font-semibold text-cream">
-              <FiMapPin className="text-mango" /> Patna, Bihar
+              <FiMapPin className="text-mango" /> Set your location
             </button>
           </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold">Browse by category</h2>
-        </div>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {categories.map((c) => (
-            <Link
-              key={c.id}
-              to={`/user/food?category=${encodeURIComponent(c.name)}`}
-              className="flex min-w-[92px] flex-col items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-card transition hover:-translate-y-1"
-            >
-              <span className="text-2xl">{c.emoji}</span>
-              <span className="whitespace-nowrap text-xs font-semibold">{c.name}</span>
-            </Link>
-          ))}
         </div>
       </section>
 

@@ -7,7 +7,7 @@ import ImageUpload from '../../components/common/ImageUpload.jsx';
 export default function RestaurantProfile() {
   const { user } = useAuth();
   const { getById, updateRestaurant } = useRestaurants();
-  const restaurantId = user?.restaurantId || 'r1';
+  const restaurantId = user?.restaurantId || user?.id;
   const restaurant = getById(restaurantId);
 
   const [form, setForm] = useState({

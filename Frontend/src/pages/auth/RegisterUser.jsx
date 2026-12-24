@@ -5,25 +5,27 @@ import AuthShell from './AuthShell.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function RegisterUser() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+  const [form, setForm] = useState({ username: '', email: '', mobile: '', password: '' });
   const [loading, setLoading] = useState(false);
   const { registerUser } = useAuth();
   const navigate = useNavigate();
 
   const onChange = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.password) return toast.error('Please fill in all required fields');
+    if (!form.username || !form.email || !form.mobile || !form.password) return toast.error('Please fill in all required fields');
     if (form.password.length < 8) return toast.error('Password must be at least 8 characters');
     setLoading(true);
-    setTimeout(() => {
-      const result = registerUser(form);
+    try {
+      await registerUser(form);
+      toast.success('Account created! Please log in.');
+      navigate('/login');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Account creation failed.');
+    } finally {
       setLoading(false);
-      if (!result.success) return toast.error(result.message);
-      toast.success('Account created! Welcome to Forkline.');
-      navigate('/user/dashboard');
-    }, 400);
+    }
   };
 
   return (
@@ -42,20 +44,20 @@ export default function RegisterUser() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label">Full name</label>
-          <input className="input" placeholder="Aditi Sharma" value={form.name} onChange={onChange('name')} />
+          <label className="label">Username</label>
+          <input className="input" placeholder="aditi" value={form.username} onChange={onChange('username')} required />
         </div>
         <div>
           <label className="label">Email</label>
-          <input type="email" className="input" placeholder="you@example.com" value={form.email} onChange={onChange('email')} />
+          <input type="email" className="input" placeholder="you@example.com" value={form.email} onChange={onChange('email')} required />
         </div>
         <div>
           <label className="label">Mobile number</label>
-          <input className="input" placeholder="+91 98765 43210" value={form.phone} onChange={onChange('phone')} />
+          <input className="input" placeholder="+91 98765 43210" value={form.mobile} onChange={onChange('mobile')} required />
         </div>
         <div>
           <label className="label">Password</label>
-          <input type="password" className="input" placeholder="Minimum 8 characters" value={form.password} onChange={onChange('password')} />
+          <input type="password" className="input" placeholder="Minimum 8 characters" value={form.password} onChange={onChange('password')} minLength={8} required />
         </div>
         <button type="submit" disabled={loading} className="btn-primary w-full">
           {loading ? 'Creating account…' : 'Create Account'}
