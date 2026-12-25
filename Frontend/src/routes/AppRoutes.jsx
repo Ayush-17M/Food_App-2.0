@@ -43,7 +43,7 @@ export default function AppRoutes() {
 
       {/* Auth (public) */}
       <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<RegisterUser />} />
+      <Route path="/register/user" element={<RegisterUser />} />
       <Route path="/register/restaurant" element={<RegisterRestaurant />} />
 
       {/* Customer dashboard — USER only */}

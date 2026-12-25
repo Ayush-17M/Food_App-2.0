@@ -33,12 +33,12 @@ export default function Login() {
   return (
     <AuthShell
       eyebrow="Welcome back"
-      title="Log in to Forkline"
+      title="Login to Forkline"
       subtitle="Choose your account type and enter your credentials."
       footer={
         <>
           New customer?{' '}
-          <Link to="/register" className="font-semibold text-chili">
+          <Link to="/register/user" className="font-semibold text-chili">
             Create a customer account
           </Link>
           <br />
@@ -85,6 +85,7 @@ export default function Login() {
             type="password"
             autoComplete="current-password"
             className="input"
+            placeholder="Password"
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />

@@ -4,6 +4,7 @@ import { removeFromStorage } from '../utils/storage.js';
 const AuthContext = createContext(null);
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
+// backend connectivity.
 async function postJson(endpoint, payload) {
   let response;
   try {

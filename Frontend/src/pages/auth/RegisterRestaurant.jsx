@@ -54,7 +54,7 @@ export default function RegisterRestaurant() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label">Email</label>
-            <input type="email" className="input" placeholder="owner@restaurant.com" value={form.email} onChange={onChange('email')} required />
+            <input type="email" className="input" placeholder="owner@gmail.com" value={form.email} onChange={onChange('email')} required />
           </div>
           <div>
             <label className="label">Phone</label>

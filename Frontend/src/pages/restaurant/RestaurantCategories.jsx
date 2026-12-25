@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { useCategories } from '../../hooks/useCategories.js';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 
 export default function RestaurantCategories() {
-  const { categories, addCategory, updateCategory, deleteCategory } = useCategories();
+  const { user } = useAuth();
+  const restaurantId = user?.restaurantId || user?.id;
+  const { categories, loading, addCategory, updateCategory, deleteCategory } = useCategories(restaurantId);
   const [name, setName] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!name.trim()) return;
     if (editingId) {

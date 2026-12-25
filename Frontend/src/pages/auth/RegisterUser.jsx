@@ -45,11 +45,11 @@ export default function RegisterUser() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="label">Username</label>
-          <input className="input" placeholder="aditi" value={form.username} onChange={onChange('username')} required />
+          <input className="input" placeholder="Ayushi Gupta" value={form.username} onChange={onChange('username')} required />
         </div>
         <div>
           <label className="label">Email</label>
-          <input type="email" className="input" placeholder="you@example.com" value={form.email} onChange={onChange('email')} required />
+          <input type="email" className="input" placeholder="ayushi@gmail.com" value={form.email} onChange={onChange('email')} required />
         </div>
         <div>
           <label className="label">Mobile number</label>

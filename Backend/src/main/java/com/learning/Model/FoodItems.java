@@ -1,95 +1,45 @@
 package com.learning.Model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Data;
 
 @Entity
 @Table(name = "food_items")
+@Data
 public class FoodItems {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	private String name;
+
+	@Column(nullable = false)
+	private String foodName;
+
+	@Column(nullable = false)
 	private String description;
+
+	@Column(nullable = false)
 	private int price;
+
+	@Column(nullable = false)
 	private String category;
-	private String image_url;
-	private boolean is_available;
-	private double rating;
-	
+
+	@Column(name = "image_url", columnDefinition = "LONGTEXT")
+	private String imageUrl;
+
+	@Column(name = "is_available", nullable = false)
+	private boolean available = true;
+
+	@Column(nullable = false)
+	private boolean veg = true;
 	
 //	@Lob
 //	private byte[] imageData;
-	
-	
-	
-	public int getId() {
-		return id;
-	}
-	public String getName() {
-		return name;
-	}
-	public void setName(String name) {
-		this.name = name;
-	}
-	public String getCategory() {
-		return category;
-	}
-	public void setCategory(String category) {
-		this.category = category;
-	}
-	public double getRating() {
-		return rating;
-	}
-	public void setRating(double rating) {
-		this.rating = rating;
-	}
-	public void setId(int id) {
-		this.id = id;
-	}
-	public String getFood_name() {
-		return name;
-	}
-	public void setFood_name(String food_name) {
-		this.name = food_name;
-	}
-	public String getDescription() {
-		return description;
-	}
-	public void setDescription(String description) {
-		this.description = description;
-	}
-	public int getPrice() {
-		return price;
-	}
-	public void setPrice(int price) {
-		this.price = price;
-	}
-	public String getImage_url() {
-		return image_url;
-	}
-	public void setImage_url(String image_url) {
-		this.image_url = image_url;
-	}
-	public boolean isIs_available() {
-		return is_available;
-	}
-	public void setIs_available(boolean is_available) {
-		this.is_available = is_available;
-	}
-	@Override
-	public String toString() {
-		return "FoodItems [id=" + id + ", name=" + name + ", description=" + description + ", price=" + price
-				+ ", category=" + category + ", image_url=" + image_url + ", is_available=" + is_available + ", rating="
-				+ rating + "]";
-	}
-	public FoodItems() {
-		super();
-	}
-	
-	
 
+	@Column(nullable = false)
+	private Integer restaurantId;
 }
