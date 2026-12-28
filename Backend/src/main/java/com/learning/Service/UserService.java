@@ -5,7 +5,7 @@ import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.learning.Model.User;
+import com.learning.Model.User_Login;
 import com.learning.Repository.User_Repo;
 
 @Service
@@ -19,7 +19,7 @@ public class UserService {
 		this.passwordEncoder = passwordEncoder;
 	}
 
-	public User register(User user) {
+	public User_Login register(User_Login user) {
 		if (repository.findByUsername(user.getUsername()).isPresent()
 				|| repository.findByEmail(user.getEmail()).isPresent()) {
 			throw new IllegalArgumentException("Username or email already exists");
@@ -29,8 +29,8 @@ public class UserService {
 		return repository.save(user);
 	}
 
-	public Optional<User> authenticate(String usernameOrEmail, String password) {
-		Optional<User> user = repository.findByUsername(usernameOrEmail);
+	public Optional<User_Login> authenticate(String usernameOrEmail, String password) {
+		Optional<User_Login> user = repository.findByUsername(usernameOrEmail);
 		if (user.isEmpty()) {
 			user = repository.findByEmail(usernameOrEmail);
 		}

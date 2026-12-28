@@ -1,18 +1,12 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useRestaurants } from '../../hooks/useRestaurants.js';
-import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 
 export default function RestaurantSettings() {
-  const { user, logout } = useAuth();
-  const { getById, updateRestaurant } = useRestaurants();
-  const restaurantId = user?.restaurantId || user?.id;
-  const restaurant = getById(restaurantId);
+  const { user } = useAuth();
 
   const [notifications, setNotifications] = useState({ newOrder: true, orderCancelled: true, promotions: false, weeklyReport: true });
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
-  const [showDeactivate, setShowDeactivate] = useState(false);
 
   const toggle = (key) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -27,12 +21,6 @@ export default function RestaurantSettings() {
     toast.success('Password changed');
   };
 
-  const deactivate = () => {
-    updateRestaurant(restaurantId, { open: false });
-    setShowDeactivate(false);
-    toast.success('Restaurant deactivated');
-  };
-
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl font-bold">Settings</h1>
@@ -40,10 +28,9 @@ export default function RestaurantSettings() {
       <div className="card max-w-xl p-6">
         <p className="mb-4 text-sm font-bold">Restaurant information</p>
         <div className="space-y-1 text-sm text-char/60">
-          <p><span className="font-semibold text-char">Name:</span> {restaurant?.name}</p>
+          <p><span className="font-semibold text-char">Name:</span> {user?.restaurantName || user?.name}</p>
           <p><span className="font-semibold text-char">Owner:</span> {user?.name}</p>
           <p><span className="font-semibold text-char">Email:</span> {user?.email}</p>
-          <p><span className="font-semibold text-char">Status:</span> {restaurant?.open ? 'Open' : 'Closed'}</p>
         </div>
       </div>
 
@@ -85,15 +72,6 @@ export default function RestaurantSettings() {
         </button>
       </form>
 
-      <div className="card mt-6 max-w-xl p-6">
-        <p className="mb-1 text-sm font-bold text-chili">Deactivate restaurant</p>
-        <p className="mb-3 text-xs text-char/50">Temporarily hide your restaurant from customer search results.</p>
-        <button onClick={() => setShowDeactivate(true)} className="btn-secondary !border-chili !text-chili hover:!bg-chili hover:!text-white">
-          Deactivate
-        </button>
-      </div>
-
-      <ConfirmDialog open={showDeactivate} title="Deactivate your restaurant?" message="Customers won't be able to find or order from you until you reactivate." confirmLabel="Deactivate" danger onConfirm={deactivate} onCancel={() => setShowDeactivate(false)} />
     </div>
   );
 }

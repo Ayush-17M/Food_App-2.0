@@ -12,26 +12,41 @@ import lombok.Data;
 @Table(name = "Restaurant")
 @Data
 public class Restaurant {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
 
-	@Column(nullable = false, unique = true)
-	private String restName;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
-	@Column(nullable = false)
-	private String ownerName;
-	
-	@Column(nullable = false, unique = true)
-	private String email;
+    @Column(columnDefinition = "LONGTEXT")
+    private String logoUrl;
 
-	@Column(nullable = false)
-	private String mobile;
+    @Column(columnDefinition = "LONGTEXT")
+    private String coverImageUrl;
 
-	@Column(nullable = false, unique = true)
-	private String restAddress;
+    @Column(nullable = false, unique = true)
+    private String restaurantName;
 
-	@Column(nullable = false)
-	private String password;
-    
+    @Column(nullable = false)
+    private String ownerName;
+
+    private String cuisineType;
+
+    @Column(nullable = false)
+    private String mobile;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String restAddress;
+
+    @Column(nullable = false)
+    private String password;
+
+    private String deliveryRadius;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    private String website;
 }

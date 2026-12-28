@@ -30,7 +30,6 @@ import Profile from '../pages/user/Profile.jsx';
 import DashboardHome from '../pages/restaurant/DashboardHome.jsx';
 import RestaurantOrders from '../pages/restaurant/RestaurantOrders.jsx';
 import RestaurantMenuManagement from '../pages/restaurant/RestaurantMenuManagement.jsx';
-import RestaurantCategories from '../pages/restaurant/RestaurantCategories.jsx';
 import RestaurantProfile from '../pages/restaurant/RestaurantProfile.jsx';
 import RestaurantAnalytics from '../pages/restaurant/RestaurantAnalytics.jsx';
 import RestaurantSettings from '../pages/restaurant/RestaurantSettings.jsx';
@@ -81,7 +80,6 @@ export default function AppRoutes() {
         <Route path="orders" element={<RestaurantOrders />} />
         <Route path="menu" element={<RestaurantMenuManagement />} />
         <Route path="food" element={<RestaurantMenuManagement />} />
-        <Route path="categories" element={<RestaurantCategories />} />
         <Route path="profile" element={<RestaurantProfile />} />
         <Route path="analytics" element={<RestaurantAnalytics />} />
         <Route path="settings" element={<RestaurantSettings />} />

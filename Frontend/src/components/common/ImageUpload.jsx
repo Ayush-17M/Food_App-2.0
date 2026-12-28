@@ -1,20 +1,27 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FiCamera, FiX } from 'react-icons/fi';
+import toast from 'react-hot-toast';
 
-// Fully frontend-only image upload: reads the file with FileReader and
-// hands the caller a base64 data URL, which is what gets persisted to
-// localStorage (no server, no file storage).
 export default function ImageUpload({ label, initialPreview, rounded = false, onChange }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(initialPreview || null);
+
+  useEffect(() => {
+    setPreview(initialPreview || null);
+  }, [initialPreview]);
 
   const handleFile = (file) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        toast.error('Image could not be read.');
+        return;
+      }
       setPreview(reader.result);
       onChange?.(reader.result);
     };
+    reader.onerror = () => toast.error('Image could not be read.');
     reader.readAsDataURL(file);
   };
 
@@ -54,7 +61,10 @@ export default function ImageUpload({ label, initialPreview, rounded = false, on
         type="file"
         accept="image/*"
         className="hidden"
-        onChange={(e) => handleFile(e.target.files?.[0])}
+        onChange={(e) => {
+          handleFile(e.target.files?.[0]);
+          e.target.value = '';
+        }}
       />
     </div>
   );

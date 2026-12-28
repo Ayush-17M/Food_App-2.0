@@ -16,11 +16,6 @@ export default function RestaurantCard({ restaurant }) {
             <BiLeaf size={12} /> {r.veg ? 'Pure Veg' : 'Multi-cuisine'}
           </span>
         </div>
-        {!r.open && (
-          <div className="absolute inset-0 flex items-center justify-center bg-char/60">
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-char">Closed now</span>
-          </div>
-        )}
         {r.deliveryFee === 0 && (
           <span className="absolute bottom-3 left-3 rounded-full bg-mango px-2.5 py-1 text-xs font-bold text-char">
             Free delivery

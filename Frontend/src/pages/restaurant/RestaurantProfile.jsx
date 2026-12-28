@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiClock, FiInfo, FiMapPin, FiPhone, FiMail, FiGlobe, FiCheck } from 'react-icons/fi';
+import { FiInfo, FiLock, FiMapPin, FiPhone, FiMail, FiGlobe } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useRestaurants } from '../../hooks/useRestaurants.js';
 import ImageUpload from '../../components/common/ImageUpload.jsx';
+import { apiRequest } from '../../utils/api.js';
 
 const tabs = [
   { id: 'details', label: 'Restaurant details', icon: FiInfo },
-  { id: 'hours', label: 'Opening hours', icon: FiClock },
+  { id: 'password', label: 'Change password', icon: FiLock },
 ];
 
 export default function RestaurantProfile() {
@@ -15,66 +16,115 @@ export default function RestaurantProfile() {
   const { getById, updateRestaurant } = useRestaurants();
   const restaurantId = user?.restaurantId || user?.id;
   const restaurant = getById(restaurantId);
-  const profileKey = `forkline_restaurant_profile_${restaurantId || 'guest'}`;
-
-  let savedProfile = {};
-  try {
-    savedProfile = JSON.parse(localStorage.getItem(profileKey) || '{}');
-  } catch {
-    savedProfile = {};
-  }
-
   const [tab, setTab] = useState('details');
-  const [open, setOpen] = useState(savedProfile.open ?? restaurant?.open ?? true);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [form, setForm] = useState({
-    name: savedProfile.name || restaurant?.name || user?.restaurantName || user?.name || '',
-    cuisine: savedProfile.cuisine || restaurant?.cuisine || '',
-    phone: savedProfile.phone || user?.phone || '',
-    email: savedProfile.email || user?.email || '',
-    location: savedProfile.location || restaurant?.location || '',
-    openTime: savedProfile.openTime || '11:00',
-    closeTime: savedProfile.closeTime || '23:00',
-    radius: savedProfile.radius || '6',
-    description: savedProfile.description || 'Fresh ingredients, bold flavours, and comfort food made with care.',
-    image: savedProfile.image || restaurant?.image || '',
-    logo: savedProfile.logo || '',
-    website: savedProfile.website || '',
+    name: restaurant?.name || user?.restaurantName || user?.name || '',
+    cuisine: restaurant?.cuisine || '',
+    phone: user?.phone || '',
+    email: user?.email || '',
+    location: restaurant?.location || '',
+    radius: '6',
+    description: '',
+    image: restaurant?.image || '',
+    logo: '',
+    website: '',
   });
+
+  useEffect(() => {
+    let active = true;
+    if (restaurantId == null) {
+      setProfileLoading(false);
+      return () => { active = false; };
+    }
+
+    apiRequest(`/restaurant/${restaurantId}/profile`)
+      .then((profile) => {
+        if (!active) return;
+        setForm({
+          name: profile.name || '',
+          cuisine: profile.cuisine || '',
+          phone: profile.phone || '',
+          email: profile.email || '',
+          location: profile.location || '',
+          radius: profile.radius || '6',
+          description: profile.description || '',
+          image: profile.image || '',
+          logo: profile.logo || '',
+          website: profile.website || '',
+        });
+      })
+      .catch((error) => {
+        if (active) toast.error(error instanceof Error ? error.message : 'Restaurant profile could not be loaded.');
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [restaurantId]);
 
   const updateField = (key) => (event) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
   };
 
-  const save = (event) => {
+  const updatePasswordField = (key) => (event) => {
+    setPasswordForm((current) => ({ ...current, [key]: event.target.value }));
+  };
+
+  const save = async (event) => {
     event.preventDefault();
     if (!form.name.trim()) return toast.error('Restaurant name is required');
     if (!form.location.trim()) return toast.error('Restaurant address is required');
+    if (restaurantId == null) return toast.error('Log in as a restaurant owner to edit this profile.');
 
-    const profile = { ...form, open };
+    setSaving(true);
     try {
-      localStorage.setItem(profileKey, JSON.stringify(profile));
-    } catch {
-      toast.error('Profile could not be saved locally');
-      return;
+      const profile = await apiRequest(`/restaurant/${restaurantId}/profile`, {
+        method: 'PUT',
+        body: JSON.stringify(form),
+      });
+      setForm((current) => ({ ...current, ...profile }));
+      updateUser({ name: profile.name, phone: profile.phone, email: profile.email, restaurantName: profile.name });
+      updateRestaurant(restaurantId, {
+        name: profile.name,
+        cuisine: profile.cuisine,
+        location: profile.location,
+        image: profile.image,
+      });
+      toast.success('Restaurant profile updated');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Restaurant profile could not be saved.');
+    } finally {
+      setSaving(false);
     }
-
-    updateUser({ name: form.name, phone: form.phone, email: form.email, restaurantName: form.name });
-    updateRestaurant(restaurantId, {
-      name: form.name,
-      cuisine: form.cuisine,
-      location: form.location,
-      image: form.image,
-      open,
-    });
-    toast.success('Restaurant profile updated');
   };
 
-  const toggleOpen = () => {
-    setOpen((current) => {
-      const next = !current;
-      toast.success(next ? 'Restaurant marked as Open' : 'Restaurant marked as Closed');
-      return next;
-    });
+  const changePassword = async (event) => {
+    event.preventDefault();
+    if (restaurantId == null) return toast.error('Log in as a restaurant owner to change the password.');
+    if (passwordForm.newPassword.length < 8) return toast.error('New password must be at least 8 characters');
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) return toast.error('New passwords do not match');
+
+    setChangingPassword(true);
+    try {
+      await apiRequest(`/restaurant/${restaurantId}/password`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          currentPassword: passwordForm.currentPassword,
+          newPassword: passwordForm.newPassword,
+        }),
+      });
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      toast.success('Password changed successfully');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Password could not be changed.');
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   return (
@@ -84,17 +134,9 @@ export default function RestaurantProfile() {
           <p className="section-eyebrow">Business profile</p>
           <h1 className="mt-1 font-display text-2xl font-bold">Restaurant Profile</h1>
         </div>
-        <button
-          type="button"
-          onClick={toggleOpen}
-          className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${open ? 'bg-basil-50 text-basil' : 'bg-chili-50 text-chili'}`}
-        >
-          <span className={`h-2 w-2 rounded-full ${open ? 'bg-basil' : 'bg-chili'}`} />
-          {open ? 'Currently Open' : 'Currently Closed'}
-        </button>
       </div>
 
-      <form onSubmit={save} className="space-y-6">
+      <form onSubmit={tab === 'details' ? save : changePassword} className="space-y-6">
         <div className="card overflow-hidden">
           <div className="relative h-44 bg-char/[0.04] sm:h-52">
             {form.image ? (
@@ -128,10 +170,6 @@ export default function RestaurantProfile() {
                   {form.location || 'Add your restaurant address'}
                 </p>
               </div>
-              <span className={`badge ${open ? 'bg-basil-50 text-basil' : 'bg-char/5 text-char/50'}`}>
-                {open ? <FiCheck size={12} /> : null}
-                {open ? 'Accepting orders' : 'Not accepting orders'}
-              </span>
             </div>
           </div>
         </div>
@@ -212,41 +250,59 @@ export default function RestaurantProfile() {
               </div>
             )}
 
-            {tab === 'hours' && (
+            {tab === 'password' && (
               <div className="max-w-xl space-y-5">
                 <div>
-                  <p className="text-sm font-bold">Daily opening hours</p>
-                  <p className="mt-1 text-xs text-char/50">Set the hours customers can place orders.</p>
+                  <p className="text-sm font-bold">Change your password</p>
+                  <p className="mt-1 text-xs text-char/50">Enter your current password and choose a new one.</p>
                 </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="label">Opening time</label>
-                    <input type="time" className="input" value={form.openTime} onChange={updateField('openTime')} />
-                  </div>
-                  <div>
-                    <label className="label">Closing time</label>
-                    <input type="time" className="input" value={form.closeTime} onChange={updateField('closeTime')} />
-                  </div>
+                <div>
+                  <label className="label">Current password</label>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    className="input"
+                    value={passwordForm.currentPassword}
+                    onChange={updatePasswordField('currentPassword')}
+                    required
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={toggleOpen}
-                  className={`flex w-full items-center justify-between rounded-2xl border p-4 text-left transition ${open ? 'border-basil/20 bg-basil-50' : 'border-char/10 bg-char/[0.02]'}`}
-                >
-                  <span>
-                    <span className="block text-sm font-bold">Accepting orders</span>
-                    <span className="mt-0.5 block text-xs text-char/50">{open ? 'Your restaurant is visible and available.' : 'Temporarily pause incoming orders.'}</span>
-                  </span>
-                  <span className={`flex h-6 w-11 items-center rounded-full p-0.5 transition ${open ? 'justify-end bg-basil' : 'justify-start bg-char/20'}`}>
-                    <span className="h-5 w-5 rounded-full bg-white shadow" />
-                  </span>
-                </button>
+                <div>
+                  <label className="label">New password</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    className="input"
+                    value={passwordForm.newPassword}
+                    onChange={updatePasswordField('newPassword')}
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="label">Confirm new password</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    className="input"
+                    value={passwordForm.confirmPassword}
+                    onChange={updatePasswordField('confirmPassword')}
+                    required
+                  />
+                </div>
               </div>
             )}
 
             <div className="mt-6 flex justify-end border-t border-char/5 pt-5">
-              <button type="submit" className="btn-primary">
-                Save Changes
+              <button
+                type="submit"
+                disabled={tab === 'details' ? profileLoading || saving : changingPassword}
+                className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {tab === 'details'
+                  ? saving ? 'Saving…' : profileLoading ? 'Loading…' : 'Save Changes'
+                  : changingPassword ? 'Updating…' : 'Change Password'}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import {
   createFood as createFoodRequest,
   deleteFood as deleteFoodRequest,
   getFoods,
+  getRestaurantFoods,
   updateFood as updateFoodRequest,
 } from '../utils/api.js';
 
@@ -11,7 +12,7 @@ function mapFood(food) {
   return {
     ...food,
     id: String(food.id),
-    restaurantId: String(food.restaurantId),
+    restaurantId: String(food.restaurantId ?? food.restaurant_id ?? ''),
     name: food.foodName ?? food.name ?? '',
     image: food.imageUrl ?? food.image_url ?? food.image ?? '',
     restaurantName: food.restaurantName || 'Restaurant',
@@ -21,21 +22,30 @@ function mapFood(food) {
   };
 }
 
-export function useMenu() {
+export function useMenu(restaurantId) {
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const loadFoods = useCallback(async () => {
     setLoading(true);
+    setLoadError('');
     try {
-      const result = await getFoods();
-      setFoods(Array.isArray(result) ? result.map(mapFood) : []);
+      const result = restaurantId == null
+        ? await getFoods()
+        : await getRestaurantFoods(restaurantId);
+      if (!Array.isArray(result)) {
+        throw new Error('The backend returned an invalid menu response.');
+      }
+      setFoods(result.map(mapFood));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not load menu items.');
+      const message = error instanceof Error ? error.message : 'Could not load menu items.';
+      setLoadError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [restaurantId]);
 
   useEffect(() => {
     loadFoods();
@@ -59,5 +69,5 @@ export function useMenu() {
     setFoods((prev) => prev.filter((food) => food.id !== String(id)));
   };
 
-  return { foods, loading, addFood, updateFood, deleteFood: removeFood };
+  return { foods, loading, loadError, reload: loadFoods, addFood, updateFood, deleteFood: removeFood };
 }

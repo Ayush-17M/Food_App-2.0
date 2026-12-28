@@ -31,9 +31,6 @@ export default function RestaurantMenu() {
             <h1 className="font-display text-2xl font-bold">{restaurant.name}</h1>
             <p className="text-sm text-cream/80">{restaurant.cuisine}</p>
           </div>
-          <span className={`absolute right-4 top-4 badge ${restaurant.open ? 'bg-basil text-white' : 'bg-char/70 text-white'}`}>
-            {restaurant.open ? 'Open now' : 'Closed'}
-          </span>
         </div>
         <div className="flex flex-wrap gap-5 px-5 py-4 text-sm text-char/60">
           <span className="flex items-center gap-1.5 font-semibold text-basil">

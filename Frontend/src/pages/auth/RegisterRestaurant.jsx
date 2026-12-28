@@ -5,7 +5,7 @@ import AuthShell from './AuthShell.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function RegisterRestaurant() {
-  const [form, setForm] = useState({ restName: '', ownerName: '', email: '', mobile: '', restAddress: '', password: '' });
+  const [form, setForm] = useState({ restaurantName: '', ownerName: '', email: '', mobile: '', restAddress: '', password: '' });
   const [loading, setLoading] = useState(false);
   const { registerRestaurant } = useAuth();
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ export default function RegisterRestaurant() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="label">Restaurant name</label>
-          <input className="input" placeholder="Restaurant name" value={form.restName} onChange={onChange('restName')} required />
+          <input className="input" placeholder="Restaurant name" value={form.restaurantName} onChange={onChange('restaurantName')} required />
         </div>
         <div>
           <label className="label">Owner name</label>

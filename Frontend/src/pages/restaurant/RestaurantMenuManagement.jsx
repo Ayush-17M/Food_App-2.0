@@ -13,14 +13,18 @@ const defaultCategories = [
   'Rice & Biryani',
   'Breads',
   'Snacks',
-  'Desserts',
+  'Dessert',
   'Beverages',
+  'Pizza',
+  'Burger',
+  'Biryani',
+  'Dessert',
 ];
 
 export default function RestaurantMenuManagement() {
   const { user } = useAuth();
   const restaurantId = user?.restaurantId || user?.id;
-  const { foods, loading, addFood, updateFood, deleteFood } = useMenu();
+  const { foods, loading, loadError, reload, addFood, updateFood, deleteFood } = useMenu(restaurantId);
   const categories = useMemo(() => (
     [...new Set([
       ...defaultCategories,
@@ -38,7 +42,7 @@ export default function RestaurantMenuManagement() {
   const [saving, setSaving] = useState(false);
 
   const myFoods = useMemo(() => {
-    let list = foods.filter((f) => String(f.restaurantId) === String(restaurantId));
+    let list = restaurantId == null ? [] : foods;
     if (categoryFilter !== 'All') list = list.filter((f) => f.category === categoryFilter);
     if (query) list = list.filter((f) => f.name.toLowerCase().includes(query.toLowerCase()));
     return list;
@@ -123,6 +127,11 @@ export default function RestaurantMenuManagement() {
 
       {loading ? (
         <div className="card p-8 text-center text-sm text-char/50">Loading menu items…</div>
+      ) : loadError ? (
+        <div className="card p-8 text-center">
+          <p className="text-sm text-chili">{loadError}</p>
+          <button type="button" onClick={reload} className="btn-primary mt-4">Retry</button>
+        </div>
       ) : myFoods.length === 0 ? (
         <EmptyState title="No dishes yet" message="Add your first menu item to start receiving orders." action={<button onClick={openAdd} className="btn-primary mt-2">Add Food</button>} />
       ) : (

@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface Restaurant_Repo extends JpaRepository<Restaurant, Integer> {
-    Optional<Restaurant> findByRestName(String restName);
+    Optional<Restaurant> findByRestaurantName(String restaurantName);
     Optional<Restaurant> findByEmail(String email);
 }

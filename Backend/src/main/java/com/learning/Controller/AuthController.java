@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.learning.Model.Restaurant;
-import com.learning.Model.User;
-import com.learning.Service.RestaurantService;
+import com.learning.Model.User_Login;
+import com.learning.Service.Restaurant_Service;
 import com.learning.Service.UserService;
 import com.learning.dto.LoginRequest;
 
@@ -21,16 +21,17 @@ import com.learning.dto.LoginRequest;
 public class AuthController {
 
 	private final UserService userService;
-	private final RestaurantService restaurantService;
+	private final Restaurant_Service restaurantService;
 
-	public AuthController(UserService userService, RestaurantService restaurantService) {
+	public AuthController(UserService userService, Restaurant_Service restaurantService) {
 		this.userService = userService;
 		this.restaurantService = restaurantService;
 	}
-
+	
+// create user and restaurant account
 	@PostMapping("/register/user")
-	public ResponseEntity<Map<String, Object>> register(@RequestBody User user) {
-		User saved = userService.register(user);
+	public ResponseEntity<Map<String, Object>> register(@RequestBody User_Login user) {
+		User_Login saved = userService.register(user);
 		return ResponseEntity.ok(Map.of(
 				"message", "Registration successful",
 				"user", Map.of("username", saved.getUsername())));
@@ -41,7 +42,7 @@ public class AuthController {
 		Restaurant saved = restaurantService.register(restaurant);
 		return ResponseEntity.ok(Map.of(
 				"message", "Registration successful",
-				"restaurant", Map.of("restName", saved.getRestName())));
+				"restaurant", Map.of("restName", saved.getRestaurantName())));
 	}
 
 	@PostMapping("/login")
@@ -67,12 +68,12 @@ public class AuthController {
 
 		// if Restaurent
 		return restaurantService.authenticate(request.usernameOrEmail(), request.password())
-				.map(restaurant -> loginSuccess(// call loginSuccess
+				.map(restaurant -> loginSuccess(
 						restaurant.getId(),
-						restaurant.getRestName(),
+						restaurant.getRestaurantName(),
 						restaurant.getEmail(),
 						LoginRequest.AccountType.RESTAURANT))
-				.orElseGet(this::invalidCredentials); // login fail call invalidCredentials
+				.orElseGet(this::invalidCredentials);
 	}
 
 	private ResponseEntity<Map<String, Object>> loginSuccess(

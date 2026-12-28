@@ -38,6 +38,10 @@ export function getFoods() {
   return apiRequest('/foods');
 }
 
+export function getRestaurantFoods(restaurantId) {
+  return apiRequest(`/restaurant/${restaurantId}/foods`);
+}
+
 export function createFood(restaurantId, food) {
   return apiRequest(`/restaurant/${restaurantId}/foods`, {
     method: 'POST',
