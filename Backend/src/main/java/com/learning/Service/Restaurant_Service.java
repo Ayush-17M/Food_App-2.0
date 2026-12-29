@@ -1,5 +1,6 @@
 package com.learning.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import com.learning.Repository.Restaurant_Repo;
 import com.learning.dto.RestaurantPasswordChangeRequest;
 import com.learning.dto.RestaurantProfileRequest;
 import com.learning.dto.RestaurantProfileResponse;
+import com.learning.dto.RestaurantSummaryResponse;
 
 @Service
 public class Restaurant_Service {
@@ -54,6 +56,19 @@ public class Restaurant_Service {
 	public RestaurantProfileResponse getProfile(Integer restaurantId) {
 		Restaurant restaurant = findRestaurant(restaurantId); // find the resturenet
 		return toProfileResponse(restaurant);
+	}
+
+	public List<RestaurantSummaryResponse> getRestaurants() {
+		return repository.findAll().stream()
+				.map(restaurant -> new RestaurantSummaryResponse(
+						restaurant.getId(),
+						restaurant.getRestaurantName(),
+						restaurant.getCuisineType(),
+						restaurant.getRestAddress(),
+						restaurant.getDescription(),
+						restaurant.getCoverImageUrl(),
+						restaurant.getLogoUrl()))
+				.toList();
 	}
 // update restaurnat profile
 	public RestaurantProfileResponse updateProfile(Integer restaurantId, RestaurantProfileRequest request) {

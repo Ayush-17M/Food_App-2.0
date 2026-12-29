@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { FiStar, FiMinus, FiPlus, FiArrowLeft } from 'react-icons/fi';
+import { FiMinus, FiPlus, FiArrowLeft } from 'react-icons/fi';
 import { useMenu } from '../../hooks/useMenu.js';
+import { useRestaurants } from '../../hooks/useRestaurants.js';
 import { useCart } from '../../context/CartContext.jsx';
 import FoodCard from '../../components/food/FoodCard.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
@@ -12,10 +13,24 @@ export default function FoodDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
-  const { foods } = useMenu();
-  const food = foods.find((f) => f.id === id);
+  const { foods, loading, loadError, reload } = useMenu();
+  const { restaurants } = useRestaurants();
+  const foodItem = foods.find((f) => f.id === id);
+  const restaurant = foodItem && restaurants.find((item) => item.id === foodItem.restaurantId);
+  const food = foodItem
+    ? { ...foodItem, restaurantName: restaurant?.name || foodItem.restaurantName }
+    : null;
   const [qty, setQty] = useState(1);
 
+  if (loading) return <p className="py-12 text-center text-sm text-char/50">Loading dish…</p>;
+  if (loadError) {
+    return (
+      <div className="card p-5 text-sm text-chili">
+        <p>{loadError}</p>
+        <button type="button" onClick={reload} className="mt-3 font-semibold underline">Try again</button>
+      </div>
+    );
+  }
   if (!food) return <EmptyState title="Dish not found" message="This item may no longer be available." />;
 
   const related = foods.filter((f) => f.category === food.category && f.id !== food.id && f.available !== false).slice(0, 4);
@@ -28,7 +43,13 @@ export default function FoodDetails() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="card overflow-hidden">
-          <img src={food.image} alt={food.name} className="h-80 w-full object-cover lg:h-full" />
+          {food.image ? (
+            <img src={food.image} alt={food.name} className="h-80 w-full object-cover lg:h-full" />
+          ) : (
+            <div className="flex h-80 items-center justify-center bg-char/5 font-display text-6xl font-bold text-char/25 lg:h-full">
+              {food.name?.charAt(0) || '?'}
+            </div>
+          )}
         </div>
 
         <div>
@@ -43,9 +64,6 @@ export default function FoodDetails() {
             {food.restaurantName}
           </Link>
           <div className="mt-3 flex items-center gap-3">
-            <span className="flex items-center gap-1 rounded-lg bg-basil-50 px-2 py-1 text-sm font-bold text-basil">
-              <FiStar size={13} className="fill-basil" /> {food.rating}
-            </span>
             <span className="font-display text-2xl font-bold">₹{food.price}</span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-char/60">{food.description}</p>

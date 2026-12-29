@@ -68,6 +68,8 @@ export function AuthProvider({ children }) {
       id: account.id,
       name: account.name,
       email: account.email,
+      phone: account.mobile ?? account.phone ?? '',
+      avatar: account.avatar ?? '',
       role: account.accountType,
       ...(account.accountType === 'RESTAURANT' ? { restaurantName: account.name } : {}),
     };

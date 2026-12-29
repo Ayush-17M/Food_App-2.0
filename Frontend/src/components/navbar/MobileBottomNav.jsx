@@ -1,10 +1,9 @@
 import { NavLink } from 'react-router-dom';
-import { FiHome, FiSearch, FiShoppingBag, FiClipboard, FiUser } from 'react-icons/fi';
+import { FiHome, FiShoppingBag, FiClipboard, FiUser } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext.jsx';
 
 const items = [
   { to: '/user/dashboard', label: 'Home', icon: FiHome },
-  { to: '/user/food', label: 'Search', icon: FiSearch },
   { to: '/user/cart', label: 'Cart', icon: FiShoppingBag },
   { to: '/user/orders', label: 'Orders', icon: FiClipboard },
   { to: '/user/profile', label: 'Profile', icon: FiUser },

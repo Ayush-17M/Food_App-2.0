@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
 import { useAddresses } from '../../hooks/useAddresses.js';
 import { formatDate, formatCurrency } from '../../utils/format.js';
+import { apiRequest } from '../../utils/api.js';
 import ImageUpload from '../../components/common/ImageUpload.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
@@ -32,6 +33,19 @@ export default function Profile() {
     e.preventDefault();
     updateUser(form);
     toast.success('Profile updated');
+  };
+
+  const saveProfileImage = async (image) => {
+    if (user?.id == null) {
+      throw new Error('Log in to save your profile picture.');
+    }
+
+    await apiRequest(`/users/${user.id}/profile-image`, {
+      method: 'PUT',
+      body: JSON.stringify({ image }),
+    });
+    updateUser({ avatar: image });
+    toast.success(image ? 'Profile picture saved' : 'Profile picture removed');
   };
 
   const changePassword = (e) => {
@@ -65,7 +79,7 @@ export default function Profile() {
         <div className="card p-6">
           {tab === 'personal' && (
             <form onSubmit={saveProfile} className="max-w-md space-y-4">
-              <ImageUpload label="Profile picture" rounded initialPreview={user?.avatar} onChange={(dataUrl) => updateUser({ avatar: dataUrl })} />
+              <ImageUpload label="Profile picture" rounded initialPreview={user?.avatar} onChange={saveProfileImage} />
               <div>
                 <label className="label">Full name</label>
                 <input className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />

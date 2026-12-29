@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import com.learning.Service.Restaurant_Service;
 import com.learning.dto.RestaurantPasswordChangeRequest;
 import com.learning.dto.RestaurantProfileRequest;
 import com.learning.dto.RestaurantProfileResponse;
+import com.learning.dto.RestaurantSummaryResponse;
 
 @ExtendWith(MockitoExtension.class)
 class RestaurantServiceTests {
@@ -59,6 +61,21 @@ class RestaurantServiceTests {
 
 		assertNotNull(restaurantService.authenticate("owner@example.com", "secret").orElseThrow());
 		verify(passwordEncoder).matches("secret", "encoded-secret");
+	}
+
+	@Test
+	void restaurantListingReturnsProfileDataWithoutCredentials() {
+		Restaurant restaurant = restaurant();
+		restaurant.setId(7);
+		restaurant.setPassword("encoded-secret");
+		when(repository.findAll()).thenReturn(List.of(restaurant));
+
+		List<RestaurantSummaryResponse> profiles = restaurantService.getRestaurants();
+
+		assertEquals(1, profiles.size());
+		assertEquals(7, profiles.get(0).id());
+		assertEquals("Forkline", profiles.get(0).name());
+		assertEquals("12 Main Street", profiles.get(0).location());
 	}
 
 	@Test

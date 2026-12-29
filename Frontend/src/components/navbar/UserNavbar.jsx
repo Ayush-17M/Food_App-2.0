@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FiSearch, FiMapPin, FiShoppingBag, FiMenu, FiX, FiLogOut } from 'react-icons/fi';
+import { FiMapPin, FiShoppingBag, FiMenu, FiX, FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
 
@@ -47,9 +47,6 @@ export default function UserNavbar() {
           <button className="flex items-center gap-1.5 rounded-full border border-char/10 px-3 py-2 text-xs font-medium text-char/70 hover:border-char/20">
             <FiMapPin size={14} className="text-chili" /> Patna
           </button>
-          <Link to="/user/food" className="rounded-full border border-char/10 p-2.5 text-char/70 hover:border-char/20">
-            <FiSearch size={16} />
-          </Link>
           <Link to="/user/cart" className="relative rounded-full border border-char/10 p-2.5 text-char/70 hover:border-char/20">
             <FiShoppingBag size={16} />
             {itemCount > 0 && (

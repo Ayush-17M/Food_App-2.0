@@ -1,17 +1,31 @@
 import { useParams, Link } from 'react-router-dom';
-import { FiStar, FiClock, FiMapPin, FiArrowLeft } from 'react-icons/fi';
+import { FiMapPin, FiArrowLeft } from 'react-icons/fi';
 import { useRestaurants } from '../../hooks/useRestaurants.js';
 import { useMenu } from '../../hooks/useMenu.js';
 import FoodCard from '../../components/food/FoodCard.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
-import MapView from '../../components/map/MapView.jsx';
 
 export default function RestaurantMenu() {
   const { id } = useParams();
-  const { getById } = useRestaurants();
-  const { foods } = useMenu();
+  const { getById, loading: restaurantsLoading, loadError: restaurantError, reload: reloadRestaurants } = useRestaurants();
+  const { foods, loading: foodsLoading, loadError: foodError, reload: reloadFoods } = useMenu();
   const restaurant = getById(id);
   const menu = foods.filter((f) => f.restaurantId === id);
+
+  if (restaurantsLoading || foodsLoading) {
+    return <p className="py-12 text-center text-sm text-char/50">Loading restaurant menu…</p>;
+  }
+
+  if (restaurantError || foodError) {
+    return (
+      <div className="card p-5 text-sm text-chili">
+        <p>{restaurantError || foodError}</p>
+        <button type="button" onClick={() => { reloadRestaurants(); reloadFoods(); }} className="mt-3 font-semibold underline">
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   if (!restaurant) {
     return <EmptyState title="Restaurant not found" message="It may have been removed or the link is incorrect." />;
@@ -25,7 +39,13 @@ export default function RestaurantMenu() {
 
       <div className="card overflow-hidden">
         <div className="relative h-48">
-          <img src={restaurant.image} alt={restaurant.name} className="h-full w-full object-cover" />
+          {restaurant.image ? (
+            <img src={restaurant.image} alt={restaurant.name} className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full items-center justify-center bg-char/5 font-display text-5xl font-bold text-char/25">
+              {restaurant.name?.charAt(0) || '?'}
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-char/70 to-transparent" />
           <div className="absolute bottom-4 left-5 text-cream">
             <h1 className="font-display text-2xl font-bold">{restaurant.name}</h1>
@@ -33,21 +53,12 @@ export default function RestaurantMenu() {
           </div>
         </div>
         <div className="flex flex-wrap gap-5 px-5 py-4 text-sm text-char/60">
-          <span className="flex items-center gap-1.5 font-semibold text-basil">
-            <FiStar size={14} className="fill-basil" /> {restaurant.rating} ({restaurant.reviews} reviews)
-          </span>
-          <span className="flex items-center gap-1.5">
-            <FiClock size={14} /> {restaurant.deliveryTime}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <FiMapPin size={14} /> {restaurant.location} · {restaurant.distanceKm} km
-          </span>
-          <span>{restaurant.deliveryFee ? `₹${restaurant.deliveryFee}` : 'Free'} delivery fee</span>
+          {restaurant.location && (
+            <span className="flex items-center gap-1.5">
+              <FiMapPin size={14} /> {restaurant.location}
+            </span>
+          )}
         </div>
-      </div>
-
-      <div className="mt-6">
-        <MapView label={`${restaurant.name}'s location`} height={180} />
       </div>
 
       <div className="mt-8">

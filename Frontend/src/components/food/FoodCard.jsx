@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FiStar, FiPlus, FiMinus } from 'react-icons/fi';
+import { FiPlus, FiMinus } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext.jsx';
 
 export default function FoodCard({ food }) {
@@ -9,7 +9,13 @@ export default function FoodCard({ food }) {
   return (
     <div className="card group overflow-hidden transition hover:shadow-pop">
       <Link to={`/user/food/${food.id}`} className="block h-36 overflow-hidden">
-        <img src={food.image} alt={food.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+        {food.image ? (
+          <img src={food.image} alt={food.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+        ) : (
+          <div className="flex h-full items-center justify-center bg-char/5 font-display text-4xl font-bold text-char/25">
+            {food.name?.charAt(0) || '?'}
+          </div>
+        )}
       </Link>
       <div className="p-4">
         <div className="flex items-center gap-1.5 text-xs">
@@ -28,9 +34,6 @@ export default function FoodCard({ food }) {
         <div className="mt-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold">₹{food.price}</span>
-            <span className="flex items-center gap-0.5 text-xs font-semibold text-basil">
-              <FiStar size={11} className="fill-basil" /> {food.rating}
-            </span>
           </div>
 
           {food.available === false ? (

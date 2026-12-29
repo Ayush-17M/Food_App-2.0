@@ -10,16 +10,20 @@ export default function ImageUpload({ label, initialPreview, rounded = false, on
     setPreview(initialPreview || null);
   }, [initialPreview]);
 
-  const handleFile = (file) => {
+  const handleFile = async (file) => {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       if (typeof reader.result !== 'string') {
         toast.error('Image could not be read.');
         return;
       }
-      setPreview(reader.result);
-      onChange?.(reader.result);
+      try {
+        await onChange?.(reader.result);
+        setPreview(reader.result);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : 'Image could not be saved.');
+      }
     };
     reader.onerror = () => toast.error('Image could not be read.');
     reader.readAsDataURL(file);
@@ -45,10 +49,14 @@ export default function ImageUpload({ label, initialPreview, rounded = false, on
         {preview && (
           <button
             type="button"
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              setPreview(null);
-              onChange?.(null);
+              try {
+                await onChange?.(null);
+                setPreview(null);
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : 'Image could not be removed.');
+              }
             }}
             className="absolute right-2 top-2 rounded-full bg-char/70 p-1 text-white opacity-0 transition group-hover:opacity-100"
           >

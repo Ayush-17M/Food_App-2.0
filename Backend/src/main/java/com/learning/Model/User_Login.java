@@ -25,6 +25,9 @@ public class User_Login {
 	@Column(nullable = false, unique = true)
 	private String mobile;	
 
+	@Column(name = "profile_image_url", columnDefinition = "LONGTEXT")
+	private String profileImageUrl;
+
 	@Column(nullable = false)
 	private String password;
 	

@@ -2,8 +2,10 @@ package com.learning.Service;
 
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.learning.Model.User_Login;
 import com.learning.Repository.User_Repo;
@@ -35,5 +37,12 @@ public class UserService {
 			user = repository.findByEmail(usernameOrEmail);
 		}
 		return user.filter(account -> passwordEncoder.matches(password, account.getPassword()));
+	}
+
+	public void updateProfileImage(Integer userId, String image) {
+		User_Login user = repository.findById(userId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+		user.setProfileImageUrl(image);
+		repository.save(user);
 	}
 }

@@ -16,7 +16,6 @@ function mapFood(food) {
     name: food.foodName ?? food.name ?? '',
     image: food.imageUrl ?? food.image_url ?? food.image ?? '',
     restaurantName: food.restaurantName || 'Restaurant',
-    rating: food.rating ?? 4.3,
     veg: food.veg ?? true,
     available: food.available ?? food.is_available ?? true,
   };
@@ -53,7 +52,7 @@ export function useMenu(restaurantId) {
 
   const addFood = async (food) => {
     const savedFood = mapFood(await createFoodRequest(food.restaurantId, food));
-    const newFood = { ...savedFood, rating: 4.3 };
+    const newFood = savedFood;
     setFoods((prev) => [...prev, newFood]);
     return newFood;
   };
