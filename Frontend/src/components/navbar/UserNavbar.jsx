@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiMapPin, FiShoppingBag, FiMenu, FiX, FiLogOut } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCart } from '../../context/CartContext.jsx';
+import { useAddresses } from '../../hooks/useAddresses.js';
+import { useDeliveryAddress } from '../../context/DeliveryAddressContext.jsx';
 
 const links = [
   { to: '/user/dashboard', label: 'Home' },
@@ -15,7 +17,18 @@ export default function UserNavbar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const { itemCount } = useCart();
+  const { addresses, loading: addressesLoading, loadError: addressesError } = useAddresses();
+  const { selectedAddressId, selectedAddressLabel, selectDeliveryAddress } = useDeliveryAddress();
   const navigate = useNavigate();
+  const selectedAddressName = addresses.find((address) => address.id === selectedAddressId)?.label
+    || selectedAddressLabel
+    || (!selectedAddressId ? addresses[0]?.label : null);
+
+  useEffect(() => {
+    if (addressesLoading || addressesError) return;
+    if (selectedAddressId || addresses.length === 0) return;
+    selectDeliveryAddress(addresses[0].id, addresses[0].label);
+  }, [addresses, addressesError, addressesLoading, selectedAddressId]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-char/5 bg-cream/90 backdrop-blur">
@@ -44,9 +57,15 @@ export default function UserNavbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <button className="flex items-center gap-1.5 rounded-full border border-char/10 px-3 py-2 text-xs font-medium text-char/70 hover:border-char/20">
-            <FiMapPin size={14} className="text-chili" /> Patna
-          </button>
+          <Link
+            to="/user/address"
+            title={selectedAddressName || 'No saved delivery address'}
+            aria-label={selectedAddressName || 'No saved delivery address'}
+            className="flex items-center gap-1.5 rounded-full border border-char/10 px-3 py-2 text-xs font-medium text-char/70 hover:border-char/20"
+          >
+            <FiMapPin size={14} className="text-chili" />
+            {selectedAddressName && <span>{selectedAddressName}</span>}
+          </Link>
           <Link to="/user/cart" className="relative rounded-full border border-char/10 p-2.5 text-char/70 hover:border-char/20">
             <FiShoppingBag size={16} />
             {itemCount > 0 && (
@@ -81,6 +100,16 @@ export default function UserNavbar() {
       {open && (
         <div className="border-t border-char/5 bg-cream px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-1">
+            <Link
+              to="/user/address"
+              onClick={() => setOpen(false)}
+              title={selectedAddressName || 'No saved delivery address'}
+              aria-label={selectedAddressName || 'No saved delivery address'}
+              className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-char/70"
+            >
+              <FiMapPin size={16} className="text-chili" />
+              {selectedAddressName && <span>{selectedAddressName}</span>}
+            </Link>
             {links.map((l) => (
               <NavLink
                 key={l.to}

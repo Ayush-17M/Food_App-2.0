@@ -11,10 +11,10 @@ import lombok.Data;
 @Entity
 @Table(name = "food_items")
 @Data
-public class FoodItems {
+public class Food_Items {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private int id;
+	private Integer id;
 
 	@Column(nullable = false)
 	private String foodName;

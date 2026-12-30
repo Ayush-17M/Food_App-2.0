@@ -25,6 +25,7 @@ import Orders from '../pages/user/Orders.jsx';
 import OrderDetails from '../pages/user/OrderDetails.jsx';
 import OrderTracking from '../pages/user/OrderTracking.jsx';
 import Profile from '../pages/user/Profile.jsx';
+import UserAddress from '../pages/user/UserAddress.jsx';
 
 // Restaurant pages
 import DashboardHome from '../pages/restaurant/DashboardHome.jsx';
@@ -64,6 +65,7 @@ export default function AppRoutes() {
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:id" element={<OrderDetails />} />
         <Route path="tracking/:id" element={<OrderTracking />} />
+        <Route path="address" element={<UserAddress />} />
         <Route path="profile" element={<Profile />} />
       </Route>
 

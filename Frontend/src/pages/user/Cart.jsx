@@ -17,8 +17,8 @@ export default function Cart() {
         title="Your cart is empty"
         message="Looks like you haven't added anything yet. Let's fix that."
         action={
-          <Link to="/user/restaurants" className="btn-primary mt-2">
-            Browse restaurants
+          <Link to="/user/food" className="btn-primary mt-2">
+            Browse Food
           </Link>
         }
       />

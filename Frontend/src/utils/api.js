@@ -81,3 +81,20 @@ export function deleteFood(restaurantId, foodId) {
     method: 'DELETE',
   });
 }
+
+export function getUserAddresses(userId) {
+  return apiRequest(`/address/user/${userId}`);
+}
+
+export function createAddress(address) {
+  return apiRequest('/address', {
+    method: 'POST',
+    body: JSON.stringify(address),
+  });
+}
+
+export function deleteUserAddress(userId, addressId) {
+  return apiRequest(`/address/user/${userId}/${addressId}`, {
+    method: 'DELETE',
+  });
+}

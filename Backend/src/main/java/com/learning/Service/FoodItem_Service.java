@@ -6,7 +6,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.learning.Model.FoodItems;
+import com.learning.Model.Food_Items;
 import com.learning.Repository.FoodItem_Repo;
 
 @Service
@@ -15,7 +15,7 @@ public class FoodItem_Service {
 	@Autowired
 	private FoodItem_Repo repo;
 
-	public FoodItems addFood(FoodItems food) {
+	public Food_Items addFood(Food_Items food) {
 		return repo.save(food);
 	}
 
@@ -29,7 +29,7 @@ public class FoodItem_Service {
 				.orElse(false);
 	}
 
-	public FoodItems update(int id, Integer restaurantId, FoodItems updates) {
+	public Food_Items update(int id, Integer restaurantId, Food_Items updates) {
 		return repo.findById(id)
 				.filter(food -> Objects.equals(food.getRestaurantId(), restaurantId))
 				.map(food -> {
@@ -45,15 +45,15 @@ public class FoodItem_Service {
 				.orElse(null);
 	}
 
-	public List<FoodItems> getList(){
+	public List<Food_Items> getList(){
 		return repo.findAll();
 	}
 
-	public FoodItems getFood(int id) {
+	public Food_Items getFood(int id) {
 		return repo.findById(id).orElse(null);
 	}
 
-	public List<FoodItems> getRestaurantFoods(Integer restaurantId) {
+	public List<Food_Items> getRestaurantFoods(Integer restaurantId) {
 		return repo.findByRestaurantId(restaurantId);
 	}
 }

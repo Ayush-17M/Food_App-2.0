@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.learning.Model.Restaurant;
-import com.learning.Model.User_Login;
+import com.learning.Model.User;
 import com.learning.Service.Restaurant_Service;
 import com.learning.Service.UserService;
 import com.learning.dto.LoginRequest;
@@ -34,8 +34,8 @@ public class AuthController {
 	
 // create user and restaurant account
 	@PostMapping("/register/user")
-	public ResponseEntity<Map<String, Object>> register(@RequestBody User_Login user) {
-		User_Login saved = userService.register(user);
+	public ResponseEntity<Map<String, Object>> register(@RequestBody User user) {
+		User saved = userService.register(user);
 		return ResponseEntity.ok(Map.of(
 				"message", "Registration successful",
 				"user", Map.of("username", saved.getUsername())));

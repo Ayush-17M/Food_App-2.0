@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiUser, FiMapPin, FiLock, FiCreditCard, FiTrash2, FiPlus } from 'react-icons/fi';
+import { FiUser, FiLock, FiCreditCard, FiTrash2 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
-import { useAddresses } from '../../hooks/useAddresses.js';
 import { formatDate, formatCurrency } from '../../utils/format.js';
 import { apiRequest } from '../../utils/api.js';
 import ImageUpload from '../../components/common/ImageUpload.jsx';
@@ -12,23 +11,17 @@ import EmptyState from '../../components/common/EmptyState.jsx';
 
 const tabs = [
   { id: 'personal', label: 'Personal Info', icon: FiUser },
-  { id: 'addresses', label: 'Addresses', icon: FiMapPin },
   { id: 'security', label: 'Change Password', icon: FiLock },
   { id: 'payments', label: 'Payment History', icon: FiCreditCard },
 ];
 
 export default function Profile() {
-  const { user, updateUser, logout, deleteAccount } = useAuth();
+  const { user, updateUser, deleteAccount } = useAuth();
   const { orders } = useOrders();
-  const { addresses, addAddress, deleteAddress } = useAddresses();
   const [tab, setTab] = useState('personal');
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
   const [showDelete, setShowDelete] = useState(false);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [newAddress, setNewAddress] = useState({ label: '', line: '' });
-  const [deleteAddrId, setDeleteAddrId] = useState(null);
-
   const saveProfile = (e) => {
     e.preventDefault();
     updateUser(form);
@@ -54,14 +47,6 @@ export default function Profile() {
     if (pwForm.next !== pwForm.confirm) return toast.error('Passwords do not match');
     setPwForm({ current: '', next: '', confirm: '' });
     toast.success('Password changed');
-  };
-
-  const submitAddress = () => {
-    if (!newAddress.label || !newAddress.line) return toast.error('Fill in both fields');
-    addAddress(newAddress);
-    setNewAddress({ label: '', line: '' });
-    setShowAddForm(false);
-    toast.success('Address added');
   };
 
   return (
@@ -104,43 +89,6 @@ export default function Profile() {
                 </button>
               </div>
             </form>
-          )}
-
-          {tab === 'addresses' && (
-            <div className="space-y-3">
-              {addresses.map((a) => (
-                <div key={a.id} className="flex items-start justify-between rounded-2xl border border-char/10 p-4">
-                  <div>
-                    <p className="text-sm font-semibold">{a.label}</p>
-                    <p className="text-xs text-char/50">{a.line}</p>
-                  </div>
-                  <div className="flex gap-2 text-char/30">
-                    <button onClick={() => setDeleteAddrId(a.id)} className="hover:text-chili">
-                      <FiTrash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-
-              {showAddForm ? (
-                <div className="space-y-3 rounded-2xl bg-char/[0.03] p-4">
-                  <input className="input" placeholder="Label (e.g. Home, Work)" value={newAddress.label} onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })} />
-                  <input className="input" placeholder="Full address" value={newAddress.line} onChange={(e) => setNewAddress({ ...newAddress, line: e.target.value })} />
-                  <div className="flex gap-2">
-                    <button onClick={submitAddress} className="btn-primary !py-2.5 text-sm">
-                      Save address
-                    </button>
-                    <button onClick={() => setShowAddForm(false)} className="btn-ghost">
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button onClick={() => setShowAddForm(true)} className="btn-secondary">
-                  <FiPlus size={14} /> Add new address
-                </button>
-              )}
-            </div>
           )}
 
           {tab === 'security' && (
@@ -197,18 +145,6 @@ export default function Profile() {
         onCancel={() => setShowDelete(false)}
       />
 
-      <ConfirmDialog
-        open={!!deleteAddrId}
-        title="Remove this address?"
-        confirmLabel="Remove"
-        danger
-        onConfirm={() => {
-          deleteAddress(deleteAddrId);
-          setDeleteAddrId(null);
-          toast.success('Address removed');
-        }}
-        onCancel={() => setDeleteAddrId(null)}
-      />
     </div>
   );
 }

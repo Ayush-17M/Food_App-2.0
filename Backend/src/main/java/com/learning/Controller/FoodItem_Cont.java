@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.learning.Model.FoodItems;
+import com.learning.Model.Food_Items;
 import com.learning.Service.FoodItem_Service;
 
 @RestController
@@ -29,18 +29,18 @@ public class FoodItem_Cont {
 	}
 	
 	@GetMapping("/foods")
-	public ResponseEntity<List<FoodItems>> getAllFoods(){
+	public ResponseEntity<List<Food_Items>> getAllFoods(){
 		return ResponseEntity.ok(service.getList());
 	}
 
 	@GetMapping("/restaurant/{restaurantId}/foods")
-	public ResponseEntity<List<FoodItems>> getRestaurantFoods(@PathVariable Integer restaurantId) {
+	public ResponseEntity<List<Food_Items>> getRestaurantFoods(@PathVariable Integer restaurantId) {
 		return ResponseEntity.ok(service.getRestaurantFoods(restaurantId));
 	}
 	
 	@GetMapping("/food/{id}")
-	public ResponseEntity<FoodItems> getFoodById(@PathVariable int id) {
-		FoodItems food = service.getFood(id);
+	public ResponseEntity<Food_Items> getFoodById(@PathVariable int id) {
+		Food_Items food = service.getFood(id);
 		
 		 return (food != null)
 		            ? ResponseEntity.ok(food)
@@ -48,19 +48,19 @@ public class FoodItem_Cont {
 	}
 	
 	@PostMapping("/restaurant/{restaurantId}/foods")
-	public ResponseEntity<FoodItems> addFood(
+	public ResponseEntity<Food_Items> addFood(
 			@PathVariable Integer restaurantId,
-			@RequestBody FoodItems food) {
+			@RequestBody Food_Items food) {
 		food.setRestaurantId(restaurantId);
 		return ResponseEntity.status(HttpStatus.CREATED).body(service.addFood(food));
 	}
 	
 	@PutMapping("/restaurant/{restaurantId}/foods/{id}")
-	public ResponseEntity<FoodItems> updateFood(
+	public ResponseEntity<Food_Items> updateFood(
 			@PathVariable Integer restaurantId,
 			@PathVariable int id,
-			@RequestBody FoodItems food) {
-		FoodItems updated = service.update(id, restaurantId, food);
+			@RequestBody Food_Items food) {
+		Food_Items updated = service.update(id, restaurantId, food);
 		return updated == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(updated);
 	}
 	

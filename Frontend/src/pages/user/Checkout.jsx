@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { FiPlus, FiCheck, FiCreditCard, FiSmartphone, FiDollarSign, FiHome, FiTrash2 } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext.jsx';
+import { useDeliveryAddress } from '../../context/DeliveryAddressContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
 import { useAddresses } from '../../hooks/useAddresses.js';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
+
+const AddressMapPicker = lazy(() => import('../../components/map/AddressMapPicker.jsx'));
 
 const paymentMethods = [
   { id: 'UPI', label: 'UPI', icon: FiSmartphone },
@@ -17,35 +20,63 @@ const paymentMethods = [
 export default function Checkout() {
   const { items, totals, clearCart } = useCart();
   const { placeOrder } = useOrders();
-  const { addresses, addAddress, deleteAddress } = useAddresses();
-  const [selectedAddress, setSelectedAddress] = useState(addresses[0]?.id);
+  const {
+    addresses,
+    loading: addressesLoading,
+    loadError: addressesError,
+    addAddress,
+    deleteAddress,
+  } = useAddresses();
+  const { selectedAddressId, selectDeliveryAddress } = useDeliveryAddress();
   const [payment, setPayment] = useState('UPI');
   const [showAddForm, setShowAddForm] = useState(false);
   const [newAddress, setNewAddress] = useState({ label: '', line: '' });
   const [deleteId, setDeleteId] = useState(null);
   const [placing, setPlacing] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
   const navigate = useNavigate();
 
-  const addAddressHandler = () => {
-    if (!newAddress.label || !newAddress.line) return toast.error('Fill in the address details');
-    const addr = addAddress(newAddress);
-    setSelectedAddress(addr.id);
-    setNewAddress({ label: '', line: '' });
-    setShowAddForm(false);
-    toast.success('Address added');
+  useEffect(() => {
+    if (addressesLoading || addressesError) return;
+    if (addresses.some((address) => address.id === selectedAddressId)) return;
+    selectDeliveryAddress(addresses[0]?.id ?? null, addresses[0]?.label ?? null);
+  }, [addresses, addressesError, addressesLoading, selectedAddressId]);
+
+  const addAddressHandler = async () => {
+    if (!newAddress.label.trim() || !newAddress.line.trim()) return toast.error('Fill in the address details');
+    setSavingAddress(true);
+    try {
+      const address = await addAddress(newAddress);
+      selectDeliveryAddress(address.id, address.label);
+      setNewAddress({ label: '', line: '' });
+      setShowAddForm(false);
+      toast.success('Address saved');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save address');
+    } finally {
+      setSavingAddress(false);
+    }
   };
 
-  const confirmDeleteAddress = () => {
-    deleteAddress(deleteId);
-    if (selectedAddress === deleteId) setSelectedAddress(addresses.find((a) => a.id !== deleteId)?.id);
-    setDeleteId(null);
+  const confirmDeleteAddress = async () => {
+    try {
+      const remaining = await deleteAddress(deleteId);
+      if (selectedAddressId === deleteId) {
+        selectDeliveryAddress(remaining[0]?.id ?? null, remaining[0]?.label ?? null);
+      }
+      setDeleteId(null);
+      toast.success('Address removed');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not remove address');
+    }
   };
 
   const handlePlaceOrder = () => {
     if (items.length === 0) return toast.error('Your cart is empty');
-    if (!selectedAddress) return toast.error('Select a delivery address');
+    if (!selectedAddressId) return toast.error('Select a delivery address');
+    const address = addresses.find((a) => a.id === selectedAddressId);
+    if (!address) return toast.error('Select a saved delivery address');
     setPlacing(true);
-    const address = addresses.find((a) => a.id === selectedAddress);
     const restaurantId = items[0]?.restaurantId;
     const restaurantName = items[0]?.restaurantName;
 
@@ -83,18 +114,30 @@ export default function Checkout() {
 
             {showAddForm && (
               <div className="mb-4 space-y-3 rounded-2xl bg-char/[0.03] p-4">
-                <input className="input" placeholder="Label (e.g. Home, Work)" value={newAddress.label} onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })} />
-                <input className="input" placeholder="Full address" value={newAddress.line} onChange={(e) => setNewAddress({ ...newAddress, line: e.target.value })} />
-                <button onClick={addAddressHandler} className="btn-primary w-full !py-2.5 text-sm">
-                  Save address
+                <input className="input" maxLength={40} placeholder="Label (e.g. Home, Work)" value={newAddress.label} onChange={(e) => setNewAddress({ ...newAddress, label: e.target.value })} />
+                <Suspense fallback={<div className="flex h-[280px] items-center justify-center rounded-2xl bg-char/[0.03] text-sm text-char/50">Loading map…</div>}>
+                  <AddressMapPicker
+                    location={newAddress}
+                    onLocationSelect={(location) => setNewAddress((current) => ({ ...current, ...location }))}
+                    onAddressSuggestion={(suggestion) => setNewAddress((current) => ({ ...current, ...suggestion }))}
+                  />
+                </Suspense>
+                <input className="input" maxLength={500} placeholder="Full address" value={newAddress.line} onChange={(e) => setNewAddress({ ...newAddress, line: e.target.value })} />
+                <button type="button" onClick={addAddressHandler} disabled={savingAddress} className="btn-primary w-full !py-2.5 text-sm">
+                  {savingAddress ? 'Saving…' : 'Save address'}
                 </button>
               </div>
             )}
 
             <div className="space-y-3">
+              {addressesLoading && <p className="text-sm text-char/50">Loading saved addresses…</p>}
+              {addressesError && <p className="text-sm text-chili" role="alert">{addressesError}</p>}
+              {!addressesLoading && !addressesError && addresses.length === 0 && (
+                <p className="text-sm text-char/50">No saved addresses yet. Add one to continue.</p>
+              )}
               {addresses.map((a) => (
-                <label key={a.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${selectedAddress === a.id ? 'border-chili bg-chili-50' : 'border-char/10'}`}>
-                  <input type="radio" checked={selectedAddress === a.id} onChange={() => setSelectedAddress(a.id)} className="mt-1 h-4 w-4 accent-chili" />
+                <label key={a.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${selectedAddressId === a.id ? 'border-chili bg-chili-50' : 'border-char/10'}`}>
+                  <input type="radio" checked={selectedAddressId === a.id} onChange={() => selectDeliveryAddress(a.id, a.label)} className="mt-1 h-4 w-4 accent-chili" />
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{a.label}</p>
                     <p className="text-xs text-char/50">{a.line}</p>
