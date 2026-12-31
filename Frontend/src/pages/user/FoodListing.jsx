@@ -15,7 +15,7 @@ export default function FoodListing() {
   const [vegOnly, setVegOnly] = useState(false);
 
   const foodsWithRestaurantNames = useMemo(() => {
-    const namesById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant.name]));
+    const namesById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant.restaurantName]));
     return foods.map((food) => ({
       ...food,
       restaurantName: namesById.get(String(food.restaurantId)) || food.restaurantName,

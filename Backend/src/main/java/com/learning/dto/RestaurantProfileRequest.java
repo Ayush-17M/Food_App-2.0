@@ -1,14 +1,14 @@
 package com.learning.dto;
 
 public record RestaurantProfileRequest(
-		String name,
-		String cuisine,
-		String phone,
+		String restaurantName,
+		String cuisineType,
+		String mobile,
 		String email,
-		String location,
-		String radius,
+		String restAddress,
+		String deliveryRadius,
 		String description,
-		String image,
-		String logo,
+		String coverImageUrl,
+		String logoUrl,
 		String website) {
 }

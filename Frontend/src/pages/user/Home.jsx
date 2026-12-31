@@ -22,7 +22,7 @@ export default function Home() {
   const normalizedQuery = query.trim().toLocaleLowerCase();
 
   const foodWithRestaurants = useMemo(() => {
-    const namesById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant.name]));
+    const namesById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant.restaurantName]));
     return foods.map((food) => ({
       ...food,
       restaurantName: namesById.get(String(food.restaurantId)) || food.restaurantName,
@@ -31,7 +31,7 @@ export default function Home() {
 
   const matchingRestaurants = useMemo(() => restaurants.filter((restaurant) => (
     !normalizedQuery || matches(
-      [restaurant.name, restaurant.cuisine, restaurant.location, restaurant.description],
+      [restaurant.restaurantName, restaurant.cuisineType, restaurant.restAddress, restaurant.description],
       normalizedQuery,
     )
   )), [restaurants, normalizedQuery]);

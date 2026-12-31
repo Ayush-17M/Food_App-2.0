@@ -119,6 +119,12 @@
 			<scope>compile</scope>
 		</dependency>
 
+		<!-- <dependency>
+			<groupId>com.razorpay</groupId>
+			<artifactId>razorpay-java</artifactId>
+			<version>1.4.8</version>
+		</dependency> -->
+
 		<!-- Source:
 		https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-client -->
 		<dependency>

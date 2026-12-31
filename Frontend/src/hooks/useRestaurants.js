@@ -5,10 +5,6 @@ function mapRestaurant(restaurant) {
   return {
     ...restaurant,
     id: String(restaurant.id),
-    name: restaurant.name ?? restaurant.restaurantName ?? '',
-    cuisine: restaurant.cuisine ?? restaurant.cuisineType ?? '',
-    location: restaurant.location ?? restaurant.restAddress ?? '',
-    image: restaurant.image ?? restaurant.coverImageUrl ?? restaurant.logo ?? restaurant.logoUrl ?? '',
   };
 }
 

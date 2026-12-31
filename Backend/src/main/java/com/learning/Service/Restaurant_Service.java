@@ -72,15 +72,15 @@ public class Restaurant_Service {
 	}
 // update restaurnat profile
 	public RestaurantProfileResponse updateProfile(Integer restaurantId, RestaurantProfileRequest request) {
-		if (request.name() == null || request.name().isBlank()
-				|| request.location() == null || request.location().isBlank()
+		if (request.restaurantName() == null || request.restaurantName().isBlank()
+				|| request.restAddress() == null || request.restAddress().isBlank()
 				|| request.email() == null || request.email().isBlank()
-				|| request.phone() == null || request.phone().isBlank()) {
+				|| request.mobile() == null || request.mobile().isBlank()) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Restaurant name, address, email, and phone are required");
 		}
 
 		Restaurant restaurant = findRestaurant(restaurantId);
-		repository.findByRestaurantName(request.name())
+		repository.findByRestaurantName(request.restaurantName())
 				.filter(existing -> !existing.getId().equals(restaurantId))
 				.ifPresent(existing -> {
 					throw new ResponseStatusException(HttpStatus.CONFLICT, "Restaurant name already exists");
@@ -91,15 +91,15 @@ public class Restaurant_Service {
 					throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
 				});
 
-		restaurant.setRestaurantName(request.name());
-		restaurant.setCuisineType(request.cuisine());
-		restaurant.setMobile(request.phone());
+		restaurant.setRestaurantName(request.restaurantName());
+		restaurant.setCuisineType(request.cuisineType());
+		restaurant.setMobile(request.mobile());
 		restaurant.setEmail(request.email());
-		restaurant.setRestAddress(request.location());
-		restaurant.setDeliveryRadius(request.radius());
+		restaurant.setRestAddress(request.restAddress());
+		restaurant.setDeliveryRadius(request.deliveryRadius());
 		restaurant.setDescription(request.description());
-		restaurant.setCoverImageUrl(request.image());
-		restaurant.setLogoUrl(request.logo());
+		restaurant.setCoverImageUrl(request.coverImageUrl());
+		restaurant.setLogoUrl(request.logoUrl());
 		restaurant.setWebsite(request.website());
 		return toProfileResponse(repository.save(restaurant));
 	}

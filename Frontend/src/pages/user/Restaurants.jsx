@@ -14,21 +14,21 @@ export default function Restaurants() {
   const [openFilters, setOpenFilters] = useState(false);
 
   const cuisines = useMemo(() => (
-    [...new Set(restaurants.map((restaurant) => restaurant.cuisine).filter(Boolean))]
+    [...new Set(restaurants.map((restaurant) => restaurant.cuisineType).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b))
   ), [restaurants]);
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return restaurants
-      .filter((restaurant) => cuisine === 'All' || restaurant.cuisine === cuisine)
+    .filter((restaurant) => cuisine === 'All' || restaurant.cuisineType === cuisine)
       .filter((restaurant) => !normalizedQuery || [
-        restaurant.name,
-        restaurant.cuisine,
-        restaurant.location,
+        restaurant.restaurantName,
+        restaurant.cuisineType,
+        restaurant.restAddress,
         restaurant.description,
       ].some((value) => String(value || '').toLocaleLowerCase().includes(normalizedQuery)))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => a.restaurantName.localeCompare(b.restaurantName));
   }, [restaurants, cuisine, query]);
 
   const FilterPanel = (

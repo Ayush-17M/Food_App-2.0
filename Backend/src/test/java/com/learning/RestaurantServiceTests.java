@@ -74,8 +74,8 @@ class RestaurantServiceTests {
 
 		assertEquals(1, profiles.size());
 		assertEquals(7, profiles.get(0).id());
-		assertEquals("Forkline", profiles.get(0).name());
-		assertEquals("12 Main Street", profiles.get(0).location());
+		assertEquals("Forkline", profiles.get(0).restaurantName());
+		assertEquals("12 Main Street", profiles.get(0).restAddress());
 	}
 
 	@Test
@@ -93,7 +93,7 @@ class RestaurantServiceTests {
 
 		RestaurantProfileResponse profile = restaurantService.updateProfile(7, request);
 
-		assertEquals("Forkline Updated", profile.name());
+		assertEquals("Forkline Updated", profile.restaurantName());
 		assertEquals("new-owner@example.com", profile.email());
 		assertEquals("encoded-secret", restaurant.getPassword());
 	}

@@ -71,7 +71,6 @@ export default function OrderTracking() {
             <div className="my-3 h-px bg-char/10" />
             <div className="space-y-1.5 text-sm text-char/60">
               <p><span className="font-semibold text-char">Delivery to:</span> {order.address}</p>
-              <p><span className="font-semibold text-char">Payment:</span> {order.paymentMethod}</p>
               <p className="font-display text-base font-bold text-char">Total: ₹{order.total}</p>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { FiPlus, FiCheck, FiCreditCard, FiSmartphone, FiDollarSign, FiHome, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiTrash2 } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext.jsx';
 import { useDeliveryAddress } from '../../context/DeliveryAddressContext.jsx';
 import { useOrders } from '../../hooks/useOrders.js';
@@ -9,13 +9,6 @@ import { useAddresses } from '../../hooks/useAddresses.js';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
 
 const AddressMapPicker = lazy(() => import('../../components/map/AddressMapPicker.jsx'));
-
-const paymentMethods = [
-  { id: 'UPI', label: 'UPI', icon: FiSmartphone },
-  { id: 'Card', label: 'Card', icon: FiCreditCard },
-  { id: 'Net Banking', label: 'Net Banking', icon: FiDollarSign },
-  { id: 'Cash on Delivery', label: 'Cash on Delivery', icon: FiHome },
-];
 
 export default function Checkout() {
   const { items, totals, clearCart } = useCart();
@@ -28,7 +21,6 @@ export default function Checkout() {
     deleteAddress,
   } = useAddresses();
   const { selectedAddressId, selectDeliveryAddress } = useDeliveryAddress();
-  const [payment, setPayment] = useState('UPI');
   const [showAddForm, setShowAddForm] = useState(false);
   const [newAddress, setNewAddress] = useState({ label: '', line: '' });
   const [deleteId, setDeleteId] = useState(null);
@@ -71,7 +63,7 @@ export default function Checkout() {
     }
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (items.length === 0) return toast.error('Your cart is empty');
     if (!selectedAddressId) return toast.error('Select a delivery address');
     const address = addresses.find((a) => a.id === selectedAddressId);
@@ -80,7 +72,7 @@ export default function Checkout() {
     const restaurantId = items[0]?.restaurantId;
     const restaurantName = items[0]?.restaurantName;
 
-    setTimeout(() => {
+    try {
       const order = placeOrder({
         restaurantId,
         restaurant: restaurantName,
@@ -90,13 +82,15 @@ export default function Checkout() {
         tax: totals.tax,
         total: totals.total,
         address: `${address.label} — ${address.line}`,
-        paymentMethod: payment,
       });
       clearCart();
       toast.success('Order placed successfully!');
       navigate(`/user/orders/${order.id}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Order could not be placed');
+    } finally {
       setPlacing(false);
-    }, 900);
+    }
   };
 
   return (
@@ -152,19 +146,6 @@ export default function Checkout() {
             </div>
           </div>
 
-          <div className="card p-5">
-            <p className="mb-4 text-sm font-bold">Payment method</p>
-            <div className="grid grid-cols-2 gap-3">
-              {paymentMethods.map((m) => (
-                <button key={m.id} onClick={() => setPayment(m.id)} className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${payment === m.id ? 'border-chili bg-chili-50' : 'border-char/10 hover:border-char/20'}`}>
-                  <m.icon size={18} className={payment === m.id ? 'text-chili' : 'text-char/40'} />
-                  <span className="text-sm font-semibold">{m.label}</span>
-                  {payment === m.id && <FiCheck className="ml-auto text-chili" size={16} />}
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-xs text-char/40">This is a mock payment confirmation — no real payment gateway is used.</p>
-          </div>
         </div>
 
         <div className="h-fit space-y-4">
@@ -191,6 +172,7 @@ export default function Checkout() {
           </div>
         </div>
       </div>
+
 
       <ConfirmDialog open={!!deleteId} title="Remove this address?" message="You can always add it again later." confirmLabel="Remove" danger onConfirm={confirmDeleteAddress} onCancel={() => setDeleteId(null)} />
     </div>

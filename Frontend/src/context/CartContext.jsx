@@ -1,5 +1,6 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { getFromStorage, setToStorage } from '../utils/storage.js';
 
 const CartContext = createContext(null);
 
@@ -7,8 +8,22 @@ const TAX_RATE = 0.05;
 const DELIVERY_FEE = 30;
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
-  const [savedForLater, setSavedForLater] = useState([]);
+  const [items, setItems] = useState(() => {
+    const saved = getFromStorage('cart');
+    return Array.isArray(saved) ? saved : [];
+  });
+  const [savedForLater, setSavedForLater] = useState(() => {
+    const saved = getFromStorage('saved_for_later');
+    return Array.isArray(saved) ? saved : [];
+  });
+
+  useEffect(() => {
+    setToStorage('cart', items);
+  }, [items]);
+
+  useEffect(() => {
+    setToStorage('saved_for_later', savedForLater);
+  }, [savedForLater]);
 
   const addToCart = (food, quantity = 1) => {
     setItems((prev) => {

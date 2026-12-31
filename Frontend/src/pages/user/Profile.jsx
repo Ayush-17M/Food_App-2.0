@@ -1,23 +1,18 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { FiUser, FiLock, FiCreditCard, FiTrash2 } from 'react-icons/fi';
+import { FiUser, FiLock, FiTrash2 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useOrders } from '../../hooks/useOrders.js';
-import { formatDate, formatCurrency } from '../../utils/format.js';
 import { apiRequest } from '../../utils/api.js';
 import ImageUpload from '../../components/common/ImageUpload.jsx';
 import ConfirmDialog from '../../components/common/ConfirmDialog.jsx';
-import EmptyState from '../../components/common/EmptyState.jsx';
 
 const tabs = [
   { id: 'personal', label: 'Personal Info', icon: FiUser },
   { id: 'security', label: 'Change Password', icon: FiLock },
-  { id: 'payments', label: 'Payment History', icon: FiCreditCard },
 ];
 
 export default function Profile() {
   const { user, updateUser, deleteAccount } = useAuth();
-  const { orders } = useOrders();
   const [tab, setTab] = useState('personal');
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: user?.phone || '' });
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' });
@@ -111,23 +106,6 @@ export default function Profile() {
             </form>
           )}
 
-          {tab === 'payments' && (
-            orders.length === 0 ? (
-              <EmptyState title="No payment history yet" message="Your completed orders will show up here." />
-            ) : (
-              <div className="space-y-3">
-                {orders.map((o) => (
-                  <div key={o.id} className="flex items-center justify-between rounded-2xl border border-char/10 p-4 text-sm">
-                    <div>
-                      <p className="font-semibold">{o.restaurant}</p>
-                      <p className="text-xs text-char/45">{o.paymentMethod} · {formatDate(o.placedOn)}</p>
-                    </div>
-                    <p className="font-display font-bold">{formatCurrency(o.total)}</p>
-                  </div>
-                ))}
-              </div>
-            )
-          )}
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { removeFromStorage } from '../utils/storage.js';
+import { getFromStorage, removeFromStorage, setToStorage } from '../utils/storage.js';
 
 const AuthContext = createContext(null);
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
@@ -38,16 +38,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     [
       'users',
-      'session',
       'orders',
       'restaurant_orders',
       'restaurant_overrides',
       'foods',
       'categories',
       'addresses',
-      'cart',
-      'saved_for_later',
     ].forEach(removeFromStorage);
+    const savedUser = getFromStorage('session');
+    setUser(savedUser && savedUser.role ? savedUser : null);
     setLoading(false);
   }, []);
 
@@ -74,6 +73,7 @@ export function AuthProvider({ children }) {
       ...(account.accountType === 'RESTAURANT' ? { restaurantName: account.name } : {}),
     };
     setUser(safeUser);
+    setToStorage('session', safeUser);
     return { success: true, user: safeUser };
   };
 
@@ -83,10 +83,16 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     setUser(null);
+    removeFromStorage('session');
   };
 
   const updateUser = (patch) => {
-    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, ...patch };
+      setToStorage('session', updated);
+      return updated;
+    });
   };
 
   const deleteAccount = () => {

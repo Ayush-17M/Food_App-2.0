@@ -2,10 +2,10 @@ package com.learning.dto;
 
 public record RestaurantSummaryResponse(
 		Integer id,
-		String name,
-		String cuisine,
-		String location,
+		String restaurantName,
+		String cuisineType,
+		String restAddress,
 		String description,
-		String image,
-		String logo) {
+		String coverImageUrl,
+		String logoUrl) {
 }

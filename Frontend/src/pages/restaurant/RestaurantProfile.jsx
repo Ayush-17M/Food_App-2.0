@@ -22,15 +22,15 @@ export default function RestaurantProfile() {
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [form, setForm] = useState({
-    name: restaurant?.name || user?.restaurantName || user?.name || '',
-    cuisine: restaurant?.cuisine || '',
-    phone: user?.phone || '',
+    restaurantName: restaurant?.restaurantName || user?.restaurantName || user?.name || '',
+    cuisineType: restaurant?.cuisineType || '',
+    mobile: user?.phone || '',
     email: user?.email || '',
-    location: restaurant?.location || '',
-    radius: '6',
+    restAddress: restaurant?.restAddress || '',
+    deliveryRadius: '6',
     description: '',
-    image: restaurant?.image || '',
-    logo: '',
+    coverImageUrl: restaurant?.coverImageUrl || '',
+    logoUrl: '',
     website: '',
   });
 
@@ -45,15 +45,15 @@ export default function RestaurantProfile() {
       .then((profile) => {
         if (!active) return;
         setForm({
-          name: profile.name || '',
-          cuisine: profile.cuisine || '',
-          phone: profile.phone || '',
+          restaurantName: profile.restaurantName || '',
+          cuisineType: profile.cuisineType || '',
+          mobile: profile.mobile || '',
           email: profile.email || '',
-          location: profile.location || '',
-          radius: profile.radius || '6',
+          restAddress: profile.restAddress || '',
+          deliveryRadius: profile.deliveryRadius || '6',
           description: profile.description || '',
-          image: profile.image || '',
-          logo: profile.logo || '',
+          coverImageUrl: profile.coverImageUrl || '',
+          logoUrl: profile.logoUrl || '',
           website: profile.website || '',
         });
       })
@@ -77,8 +77,8 @@ export default function RestaurantProfile() {
 
   const save = async (event) => {
     event.preventDefault();
-    if (!form.name.trim()) return toast.error('Restaurant name is required');
-    if (!form.location.trim()) return toast.error('Restaurant address is required');
+    if (!form.restaurantName.trim()) return toast.error('Restaurant name is required');
+    if (!form.restAddress.trim()) return toast.error('Restaurant address is required');
     if (restaurantId == null) return toast.error('Log in as a restaurant owner to edit this profile.');
 
     setSaving(true);
@@ -88,12 +88,13 @@ export default function RestaurantProfile() {
         body: JSON.stringify(form),
       });
       setForm((current) => ({ ...current, ...profile }));
-      updateUser({ name: profile.name, phone: profile.phone, email: profile.email, restaurantName: profile.name });
+      updateUser({ name: profile.restaurantName, phone: profile.mobile, email: profile.email, restaurantName: profile.restaurantName });
       updateRestaurant(restaurantId, {
-        name: profile.name,
-        cuisine: profile.cuisine,
-        location: profile.location,
-        image: profile.image,
+        restaurantName: profile.restaurantName,
+        cuisineType: profile.cuisineType,
+        restAddress: profile.restAddress,
+        coverImageUrl: profile.coverImageUrl,
+        logoUrl: profile.logoUrl,
       });
       toast.success('Restaurant profile updated');
     } catch (error) {
@@ -139,8 +140,8 @@ export default function RestaurantProfile() {
       <form onSubmit={tab === 'details' ? save : changePassword} className="space-y-6">
         <div className="card overflow-hidden">
           <div className="relative h-44 bg-char/[0.04] sm:h-52">
-            {form.image ? (
-              <img src={form.image} alt="" className="h-full w-full object-cover" />
+            {form.coverImageUrl ? (
+              <img src={form.coverImageUrl} alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full items-center justify-center bg-gradient-to-r from-chili/10 via-mango/10 to-basil/10">
                 <div className="text-center">
@@ -151,11 +152,11 @@ export default function RestaurantProfile() {
             )}
             <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-char/40 to-transparent" />
             <div className="absolute bottom-4 left-4 sm:left-6">
-              {form.logo ? (
-                <img src={form.logo} alt={`${form.name} logo`} className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-card" />
+              {form.logoUrl ? (
+                <img src={form.logoUrl} alt={`${form.restaurantName} logo`} className="h-20 w-20 rounded-2xl border-4 border-white object-cover shadow-card" />
               ) : (
                 <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-4 border-white bg-chili text-xl font-bold text-white shadow-card">
-                  {(form.name || 'R').charAt(0).toUpperCase()}
+                  {(form.restaurantName || 'R').charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
@@ -164,10 +165,10 @@ export default function RestaurantProfile() {
           <div className="px-4 pb-5 pt-12 sm:px-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold">{form.name || 'Your Restaurant'}</h2>
+                <h2 className="font-display text-xl font-bold">{form.restaurantName || 'Your Restaurant'}</h2>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-char/50">
                   <FiMapPin size={14} />
-                  {form.location || 'Add your restaurant address'}
+                  {form.restAddress || 'Add your restaurant address'}
                 </p>
               </div>
             </div>
@@ -193,18 +194,18 @@ export default function RestaurantProfile() {
             {tab === 'details' && (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <ImageUpload label="Restaurant logo" rounded initialPreview={form.logo} onChange={(dataUrl) => setForm((current) => ({ ...current, logo: dataUrl }))} />
-                  <ImageUpload label="Cover image" initialPreview={form.image} onChange={(dataUrl) => setForm((current) => ({ ...current, image: dataUrl }))} />
+                  <ImageUpload label="Restaurant logo" rounded initialPreview={form.logoUrl} onChange={(dataUrl) => setForm((current) => ({ ...current, logoUrl: dataUrl }))} />
+                  <ImageUpload label="Cover image" initialPreview={form.coverImageUrl} onChange={(dataUrl) => setForm((current) => ({ ...current, coverImageUrl: dataUrl }))} />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="label">Restaurant name</label>
-                    <input className="input" value={form.name} onChange={updateField('name')} required />
+                    <input className="input" value={form.restaurantName} onChange={updateField('restaurantName')} required />
                   </div>
                   <div>
                     <label className="label">Cuisine</label>
-                    <input className="input" value={form.cuisine} onChange={updateField('cuisine')} placeholder="Italian, Indian, Cafe..." />
+                    <input className="input" value={form.cuisineType} onChange={updateField('cuisineType')} placeholder="Italian, Indian, Cafe..." />
                   </div>
                 </div>
 
@@ -213,7 +214,7 @@ export default function RestaurantProfile() {
                     <label className="label">
                       <span className="flex items-center gap-1.5"><FiPhone size={12} /> Phone</span>
                     </label>
-                    <input className="input" value={form.phone} onChange={updateField('phone')} placeholder="+91 98765 43210" />
+                    <input className="input" value={form.mobile} onChange={updateField('mobile')} placeholder="+91 98765 43210" />
                   </div>
                   <div>
                     <label className="label">
@@ -228,11 +229,11 @@ export default function RestaurantProfile() {
                     <label className="label">
                       <span className="flex items-center gap-1.5"><FiMapPin size={12} /> Address</span>
                     </label>
-                    <input className="input" value={form.location} onChange={updateField('location')} placeholder="Street, area, city" required />
+                    <input className="input" value={form.restAddress} onChange={updateField('restAddress')} placeholder="Street, area, city" required />
                   </div>
                   <div>
                     <label className="label">Delivery radius (km)</label>
-                    <input type="number" min="1" className="input" value={form.radius} onChange={updateField('radius')} />
+                    <input type="number" min="1" className="input" value={form.deliveryRadius} onChange={updateField('deliveryRadius')} />
                   </div>
                 </div>
 

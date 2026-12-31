@@ -63,6 +63,7 @@ The application is built using **React.js** for the frontend, **Spring Boot** fo
 
 * **MySQL** – Relational database management system
 
+
 ### 🛠️ Development & Tools
 
 * **Git & GitHub** – Version control and source code management

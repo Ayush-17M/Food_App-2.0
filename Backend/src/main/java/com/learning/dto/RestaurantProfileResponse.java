@@ -2,15 +2,15 @@ package com.learning.dto;
 
 public record RestaurantProfileResponse(
 		Integer id,
-		String name,
+		String restaurantName,
 		String ownerName,
-		String cuisine,
-		String phone,
+		String cuisineType,
+		String mobile,
 		String email,
-		String location,
-		String radius,
+		String restAddress,
+		String deliveryRadius,
 		String description,
-		String image,
-		String logo,
+		String coverImageUrl,
+		String logoUrl,
 		String website) {
 }

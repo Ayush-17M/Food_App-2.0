@@ -64,7 +64,6 @@ export default function OrderDetails() {
           <p className="flex items-start gap-2">
             <FiMapPin size={14} className="mt-0.5 shrink-0 text-chili" /> {order.address}
           </p>
-          <p><span className="font-semibold text-char">Payment method:</span> {order.paymentMethod}</p>
         </div>
 
         {!['Delivered', 'Cancelled'].includes(order.status) && (

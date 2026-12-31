@@ -39,23 +39,23 @@ export default function RestaurantMenu() {
 
       <div className="card overflow-hidden">
         <div className="relative h-48">
-          {restaurant.image ? (
-            <img src={restaurant.image} alt={restaurant.name} className="h-full w-full object-cover" />
+          {restaurant.coverImageUrl ? (
+            <img src={restaurant.coverImageUrl} alt={restaurant.restaurantName} className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center bg-char/5 font-display text-5xl font-bold text-char/25">
-              {restaurant.name?.charAt(0) || '?'}
+              {restaurant.restaurantName?.charAt(0) || '?'}
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-char/70 to-transparent" />
           <div className="absolute bottom-4 left-5 text-cream">
-            <h1 className="font-display text-2xl font-bold">{restaurant.name}</h1>
-            <p className="text-sm text-cream/80">{restaurant.cuisine}</p>
+            <h1 className="font-display text-2xl font-bold">{restaurant.restaurantName}</h1>
+            <p className="text-sm text-cream/80">{restaurant.cuisineType}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-5 px-5 py-4 text-sm text-char/60">
-          {restaurant.location && (
+          {restaurant.restAddress && (
             <span className="flex items-center gap-1.5">
-              <FiMapPin size={14} /> {restaurant.location}
+              <FiMapPin size={14} /> {restaurant.restAddress}
             </span>
           )}
         </div>

@@ -8,3 +8,20 @@ export function removeFromStorage(key) {
     /* no-op */
   }
 }
+
+export function getFromStorage(key) {
+  try {
+    const value = localStorage.getItem(PREFIX + key);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setToStorage(key, value) {
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    /* no-op */
+  }
+}
