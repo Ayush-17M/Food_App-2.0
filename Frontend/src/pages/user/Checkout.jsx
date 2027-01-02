@@ -69,14 +69,11 @@ export default function Checkout() {
     const address = addresses.find((a) => a.id === selectedAddressId);
     if (!address) return toast.error('Select a saved delivery address');
     setPlacing(true);
-    const restaurantId = items[0]?.restaurantId;
-    const restaurantName = items[0]?.restaurantName;
-
     try {
       const order = placeOrder({
-        restaurantId,
-        restaurant: restaurantName,
-        items: items.map((i) => ({ name: i.name, qty: i.quantity, price: i.price })),
+        restaurantId: items[0]?.restaurantId,
+        restaurant: items[0]?.restaurantName,
+        items: items.map((item) => ({ name: item.name, qty: item.quantity, price: item.price })),
         subtotal: totals.subtotal,
         deliveryFee: totals.deliveryFee,
         tax: totals.tax,
